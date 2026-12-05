@@ -1,33 +1,41 @@
-"""python run.py <data_folder> [out_folder]  -> verdicts.csv, run_audit.csv, seal.json"""
+"""python run.py <data_folder> [out_folder]
+-> verdicts.csv (the deliverable), verdicts_with_axes.csv, run_audit.csv, schema_issues.csv, seal.json,
+   suspects_*.csv, replay_*.csv, report.html"""
 import sys, os, json
 import pandas as pd
-from engine.config import C, CT_MAX
-from engine import load, qc, rules, seal
+from engine.config import C
+from engine import pipeline
+
 
 def main(folder, out="outputs"):
     os.makedirs(out, exist_ok=True)
-    d, probs = load.read_all(folder); probs += load.check_columns(d)
-    for p in probs: print("!!", p)
-    kinds = load.target_kinds(d); wide = load.ct_wide(d)
-    runs_q = qc.audit_runs(d, kinds); ic = qc.ic_status(d, wide, kinds)
-    big = (d["tests"].merge(wide, left_on=C["test"], right_index=True, how="left")
-           .merge(d["runs"], on=C["run"], how="left")
-           .merge(d["samples"], on=C["sample"], how="left")
-           .merge(d["csf"], on=C["sample"], how="left")
-           .merge(runs_q[[C["run"], "recomputed", "cn_hoods"]].rename(columns={"recomputed": "run_recomputed"}), on=C["run"], how="left")
-           .merge(ic, on=C["test"], how="left"))
-    ctrl = d["controls"].copy(); ctrl[C["ct"]] = pd.to_numeric(ctrl[C["ct"]], errors="coerce")
-    ctrl = ctrl[ctrl[C["ct"]] <= CT_MAX]
-    ctrl_ct = {}
-    for _, r in ctrl.iterrows():
-        ctrl_ct.setdefault((r[C["run"]], r[C["t_code"]]), []).append((r[C["well"]], r[C["ct"]]))
-    v = rules.verdicts(big, kinds, wide, ctrl_ct)
-    v[["test_id", "technical_validity", "final_call", "confidence", "evidence", "justification"]].to_csv(f"{out}/verdicts.csv", index=False)
-    v.to_csv(f"{out}/verdicts_with_axes.csv", index=False); runs_q.to_csv(f"{out}/run_audit.csv", index=False)
-    s = seal.seal([df.attrs["path"] for df in d.values()], v)
-    json.dump(s, open(f"{out}/seal.json", "w"), indent=1)
-    print(runs_q[[C["run"], "recomputed", C["declared"], "disagrees_with_lab"]].to_string(index=False))
-    print(v["final_call"].value_counts().to_string()); print("Merkle root:", s["merkle_root"])
+    R = pipeline.run(folder, with_stats=True)
+    issues = pd.DataFrame(R["issues"]); issues.to_csv(f"{out}/schema_issues.csv", index=False)
+    for i in R["issues"]:
+        if i["level"] != "INFO": print(f"!! [{i['level']}] {i['file']} / {i['check']}: {i['message']}")
+    if not R["ok"]:
+        print("Schema gate failed: fix engine/config.py or the files, then rerun."); sys.exit(1)
+    v, q = R["verdicts"], R["run_audit"]
+    v[pipeline.VERDICT_COLS].to_csv(f"{out}/verdicts.csv", index=False)
+    v.to_csv(f"{out}/verdicts_with_axes.csv", index=False); q.to_csv(f"{out}/run_audit.csv", index=False)
+    json.dump(R["seal"], open(f"{out}/seal.json", "w"), indent=1)
+    if "stats" in R:
+        for k in ("rates", "strat_long", "strat_pairs", "suspects"):
+            R["stats"][k].to_csv(f"{out}/suspects_{k}.csv", index=False)
+        R["replay"]["timeline"].to_csv(f"{out}/replay_timeline.csv", index=False)
+        R["replay"]["alarms"].to_csv(f"{out}/replay_alarms.csv", index=False)
+        try:
+            from report.export import write_report
+            print("Report:", write_report(R, out))
+        except ImportError:
+            pass
+    print(q[[C["run"], "recomputed", C["declared"], "disagrees_with_lab", "blind_spot"]].to_string(index=False))
+    print(v["final_call"].value_counts().to_string())
+    if "stats" in R:
+        print("Top suspect:", R["stats"]["headline"]); print("Replay:", R["replay"]["headline"])
+    print("Merkle root:", R["seal"]["merkle_root"])
+    return R
+
 
 if __name__ == "__main__":
-    main(sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else "outputs")
+    main(sys.argv[1] if len(sys.argv) > 1 else "fake_data", sys.argv[2] if len(sys.argv) > 2 else "outputs")

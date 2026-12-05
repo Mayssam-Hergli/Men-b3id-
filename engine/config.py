@@ -1,13 +1,18 @@
 """ONE place to adapt to the real files. Change names on the right only.
-No hood / lot / ID / target values are hard-coded anywhere (P-09 rule)."""
+No hood / lot / ID / target values are hard-coded anywhere (P-09 rule).
+Every threshold below is OUR rule (not the kit's): each one is listed in the report with its justification."""
 FILES = {"targets": "P-01", "runs": "P-02", "controls": "P-03", "tests": "P-04",
          "ct": "P-05", "samples": "P-06", "csf": "P-07", "log": "P-08"}
+FILE_LABEL = {"targets": "P-01_targets", "runs": "P-02_runs", "controls": "P-03_run_controls",
+              "tests": "P-04_tests", "ct": "P-05_ct_results", "samples": "P-06_samples",
+              "csf": "P-07_csf_lab", "log": "P-08_lab_log"}      # how files are cited in `evidence`
+OPTIONAL_FILES = {"log"}                                          # pipeline runs without these
 C = {  # logical name -> real column name
     # targets
     "t_code": "target_code", "t_panel": "panel", "t_kind": "target_type",   # kind: bacteria/virus/IC
     # runs
     "run": "run_id", "date": "run_date", "operator": "operator", "cycler": "thermocycler",
-    "kit_lot": "kit_lot", "ext_lot": "extraction_lot", "declared": "declared_status",
+    "kit_lot": "kit_lot", "ext_lot": "extraction_lot", "declared": "declared_status", "panel": "panel",
     # controls
     "ctrl_type": "control_type", "ctrl_hood": "cn_hood",
     # tests
@@ -19,7 +24,36 @@ C = {  # logical name -> real column name
     "family": "family_name", "dept": "department", "immuno": "immunosuppression", "abx": "antibiotics",
     # csf
     "wbc": "wbc", "protein": "protein", "glucose": "glucose", "gram": "gram", "culture": "culture",
+    # lab log
+    "log_date": "date", "log_event": "event",
 }
+
+# ---------------- schema gate (engine/load.py) ----------------
+REQUIRED = {   # pipeline cannot run without these (logical names)
+    "targets": ["t_code"], "runs": ["run", "date"], "controls": ["run", "ctrl_type", "t_code", "ct", "well"],
+    "tests": ["test", "run", "sample", "well", "hood"], "ct": ["test", "t_code", "ct"],
+    "samples": ["sample"], "csf": ["sample"], "log": [],
+}
+RECOMMENDED = {  # pipeline runs, but some evidence axes / factors are lost
+    "targets": ["t_kind", "t_panel"], "runs": ["operator", "cycler", "kit_lot", "ext_lot", "declared"],
+    "controls": ["ctrl_hood"], "tests": ["retest_of"], "samples": ["family", "dept", "immuno", "abx"],
+    "csf": ["wbc", "protein", "glucose", "gram", "culture"], "log": ["log_date"],
+}
+TYPES = {"date": "date", "log_date": "date", "ct": "numeric", "wbc": "numeric", "protein": "numeric",
+         "glucose": "numeric", "well": "well"}
+KEYS = {"runs": ["run"], "tests": ["test"], "samples": ["sample"], "csf": ["sample"], "ct": ["test", "t_code"]}
+JOINS = [  # (child file, child col, parent file, parent col) : every child value must exist in parent
+    ("tests", "run", "runs", "run"), ("controls", "run", "runs", "run"), ("ct", "test", "tests", "test"),
+    ("tests", "sample", "samples", "sample"), ("samples", "sample", "csf", "sample"),
+    ("ct", "t_code", "targets", "t_code"), ("controls", "t_code", "targets", "t_code"),
+]
+
+# ---------------- value vocabularies (words, not identifiers) ----------------
+YES_WORDS = ("yes", "oui", "true", "1", "y", "o")
+GRAM_NEG_WORDS = ("aucun", "none", "no ", "non réalisé", "non realise", "not done", "nan")
+CULTURE_NEG_WORDS = ("nég", "neg", "stérile", "steril", "cours", "pending", "nan", "non")
+
+# ---------------- QC + verdict thresholds ----------------
 CT_MAX = 45.0                 # lab rule from the brief: Ct <= 45 = detected
 IC_K_MAD = 3.0                # our IC rule: late if > run median + k*MAD (justify in report)
 IC_MAD_FLOOR = 0.5
@@ -28,3 +62,19 @@ SPLASH_MIN_DELTA_CT = 3.0     # source must be clearly stronger
 # Clinical reference thresholds (textbook adult CSF norms; state them as our rule in the report)
 WBC_HIGH, PROTEIN_HIGH, GLUCOSE_LOW = 10, 0.45, 0.40
 W = {"trace": .25, "splash": .20, "body": .35, "bench": .20}   # fingerprint weights
+LOW_SUPPORT_FRAC = 0.4        # bench axis: a positive with < 40% of CSF signs is "low support"
+
+# ---------------- suspect analysis (engine/stats.py) ----------------
+UNEXPECTED_MAX_SIGNS = 1      # "unexpected positive": detected target with <= this many CSF signs
+ALPHA = 0.05                  # significance level (one-sided enrichment tests); BH q-values also shown
+SMALL_N = 5                   # a level with fewer tests (or expected count < 5) gets a small-n caveat
+FACTOR_MAX_LEVELS = 15        # auto-discovered factor columns: at most this many distinct values
+FACTOR_KEYS = ["hood", "operator", "cycler", "kit_lot", "ext_lot", "well", "dept", "panel"]  # always tried
+FACTOR_EXCLUDE = ("id", "name", "nom", "result", "status", "statut", "date", "age", "ct", "comment")
+DATE_BUCKET = "W"             # pandas period for the date factor: W = week
+ATTENUATION = 0.5             # association "disappears" if stratified log-OR < 50% of the crude log-OR
+
+# ---------------- replay (engine/replay.py) ----------------
+REPLAY_MIN_EVENTS = 3         # an alarm needs at least this many unexpected positives on the level
+REPLAY_MIN_RATIO = 2.0        # ... a rate at least 2x the rest of the lab
+REPLAY_ALPHA = 0.05           # ... and a one-sided Fisher p below this (past data only)

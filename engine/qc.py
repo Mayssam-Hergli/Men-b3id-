@@ -8,19 +8,45 @@ def audit_runs(d, kinds):
     det = ctrl[C["ct"]].notna() & (ctrl[C["ct"]] <= CT_MAX)
     typ = ctrl[C["ctrl_type"]].astype(str).str.upper()
     rows = []
-    for run, g in ctrl.groupby(C["run"]):
+    groups = dict(list(ctrl.groupby(C["run"])))
+    for run in d["runs"][C["run"]].unique():                    # every run, even one with no control rows
+        g = groups.get(run)
+        if g is None:
+            rows.append({C["run"]: run, "cp_ok": False, "cn_ok": False, "recomputed": "NO_CONTROLS",
+                         "cn_hoods": [], "cp_failed": [], "cn_detected": []}); continue
         gi = g.index
         cp = gi[typ[gi].str.contains("CP|POS")]
         cn = gi[typ[gi].str.contains("CN|NEG")]
-        is_ic = g[C["t_code"]].map(kinds).eq("ic") if C["t_code"] in g else pd.Series(False, index=gi)
-        cp_ok = bool(det[cp[~is_ic[cp].values]].all()) if len(cp) else False
-        cn_ok = not bool(det[cn[~is_ic[cn].values]].any()) if len(cn) else False
+        is_ic = g[C["t_code"]].map(kinds).eq("ic")
+        cp_t, cn_t = cp[~is_ic[cp].values], cn[~is_ic[cn].values]          # IC is not judged on controls
+        cp_ok = bool(det[cp_t].all()) if len(cp) else False                 # every CP target must light up
+        cn_ok = not bool(det[cn_t].any()) if len(cn) else False             # no CN target may light up
         hood = g.loc[cn, C["ctrl_hood"]].dropna().unique().tolist() if C["ctrl_hood"] in g else []
         rows.append({C["run"]: run, "cp_ok": cp_ok, "cn_ok": cn_ok,
-                     "recomputed": "VALID" if cp_ok and cn_ok else "INVALID", "cn_hoods": hood})
-    q = pd.DataFrame(rows).merge(d["runs"][[C["run"], C["declared"]]], on=C["run"], how="left")
-    q["disagrees_with_lab"] = q["recomputed"].str.upper() != q[C["declared"]].astype(str).str.upper()
+                     "recomputed": "VALID" if cp_ok and cn_ok else "INVALID", "cn_hoods": hood,
+                     "cp_failed": sorted(map(str, g.loc[cp_t[~det[cp_t].values], C["t_code"]])),
+                     "cn_detected": sorted(map(str, g.loc[cn_t[det[cn_t].values], C["t_code"]]))})
+    q = pd.DataFrame(rows)
+    if C["declared"] in d["runs"]:
+        q = q.merge(d["runs"][[C["run"], C["declared"]]], on=C["run"], how="left")
+        q["disagrees_with_lab"] = q["recomputed"].str.upper() != q[C["declared"]].astype(str).str.upper().str.strip()
+    else:
+        q[C["declared"]], q["disagrees_with_lab"] = None, False
     return q
+
+def blind_spots(runs_q, d):
+    """CN only proves ITS OWN hood stayed clean. Samples set up in another hood = blind spot."""
+    t = d["tests"]
+    sample_hoods = t.groupby(C["run"])[C["hood"]].apply(lambda s: sorted(s.dropna().astype(str).unique()))
+    q = runs_q.copy()
+    q["sample_hoods"] = q[C["run"]].map(sample_hoods).apply(lambda x: x if isinstance(x, list) else [])
+    q["uncovered_hoods"] = [[h for h in sh if h not in [str(c) for c in cn]] for sh, cn in zip(q["sample_hoods"], q["cn_hoods"])]
+    q["blind_spot"] = q["uncovered_hoods"].map(bool)
+    q["n_tests"] = q[C["run"]].map(t.groupby(C["run"]).size()).fillna(0).astype(int)
+    if C["date"] in d["runs"]:
+        q = q.merge(d["runs"][[C["run"], C["date"]]], on=C["run"], how="left")
+    return q
+
 
 def ic_status(d, wide, kinds):
     """Our rule: IC late if > run median + k*MAD (MAD floored). Missing IC -> not validatable."""
