@@ -51,6 +51,6 @@ def run(folder, with_stats=True):
              seal=seal.seal([df.attrs["path"] for df in d.values() if df.attrs.get("path")], v[VERDICT_COLS]))
     if with_stats:
         from . import stats, replay
-        R["stats"] = stats.analyse(big, v, kinds, wide, runs_q)
-        R["replay"] = replay.replay(big, kinds, wide, R["stats"]["factors"])
+        R["stats"] = stats.analyse(big, v, kinds, wide, runs_q, d)
+        R["replay"] = replay.replay(big, kinds, wide, R["stats"])
     return R
