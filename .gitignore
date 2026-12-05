@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+outputs/
+fake_data/
+recon_positives.csv
+lib/
+*.html.tmp
+# competition data: keep out of the public repo
+data/real/
