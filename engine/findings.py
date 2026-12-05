@@ -19,6 +19,13 @@ SEQUENCING_PLAN = [
 def recommended_check(r):
     """One concrete verification per undecidable / limited case (row of verdicts merged with big)."""
     fc, tv = r["final_call"], r["technical_validity"]
+    flag = r.get("independent_flag")
+    if flag == "body_shows_bacteria" and tv != "RUN_INVALID":
+        return ("PCR negative but Gram/culture show bacteria: identify the organism (culture identification or 16S PCR); "
+                "if it is a panel target, repeat the PCR from the original CSF (possible false negative).")
+    if flag in ("gram_discordant", "bacteria_on_gram_viral") and fc != "PROBABLE_CONTAMINATION":
+        return ("Gram does not match the PCR target: identify the organism seen (culture / 16S PCR) and repeat the "
+                "target PCR from the original CSF in another hood.")
     if tv == "RUN_INVALID":
         return "Repeat on a run whose CP and CN pass, from the original extract (or re-extract)."
     if tv in ("NOT_VALIDATABLE",):

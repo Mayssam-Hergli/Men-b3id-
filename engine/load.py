@@ -4,7 +4,8 @@ level: ERROR (pipeline cannot run: missing file/column) / WARN (repaired or tole
 affected, e.g. a test whose run is unknown becomes NOT_VALIDATABLE) / INFO."""
 import glob, os, re
 import pandas as pd
-from .config import (FILES, FILE_LABEL, OPTIONAL_FILES, C, CT_MAX, REQUIRED, RECOMMENDED, TYPES, KEYS, JOINS)
+from .config import (FILES, FILE_LABEL, OPTIONAL_FILES, C, CT_MAX, REQUIRED, RECOMMENDED, TYPES, KEYS, JOINS,
+                     NOT_DETECTED_WORDS)
 
 
 def _issue(level, file, check, message):
@@ -17,6 +18,7 @@ def read_all(folder):
     for k, tag in FILES.items():
         f = sorted(glob.glob(os.path.join(folder, f"{tag}*.csv")))
         if not f:
+            if k == "dictionary": continue                       # P-00 is documentation only
             lvl = "WARN" if k in OPTIONAL_FILES else "ERROR"
             issues.append(_issue(lvl, k, "file", f"file {tag}*.csv not found in {folder}"))
             continue
@@ -94,6 +96,19 @@ def schema_gate(d):
         no_ctrl = set(d["runs"][C["run"]]) - set(d["controls"][C["run"]])
         if no_ctrl:
             issues.append(_issue("WARN", "runs", "join", f"{len(no_ctrl)} run(s) have no CP/CN rows (e.g. {sorted(map(str, no_ctrl))[:3]})"))
+    # 4b. the lab's detected/not-detected flag must agree with the Ct (Ct present <=> detected)
+    for t in ("ct", "controls"):
+        df = d.get(t)
+        if df is None or C["detection"] not in df.columns or C["ct"] not in df.columns: continue
+        has_ct = pd.to_numeric(df[C["ct"]], errors="coerce").notna()
+        said_no = df[C["detection"]].astype(str).str.lower().map(lambda x: any(w in x for w in NOT_DETECTED_WORDS))
+        bad = (has_ct & said_no) | (~has_ct & ~said_no & df[C["detection"]].notna())
+        issues.append(_issue("WARN" if bad.any() else "INFO", t, "consistency",
+                             f"'{C['detection']}' disagrees with the Ct on {int(bad.sum())} row(s)" if bad.any()
+                             else f"'{C['detection']}' agrees with the Ct on all {len(df)} rows"))
+    if "runs" in d and C["ct_threshold"] in d["runs"].columns:
+        thr = pd.to_numeric(d["runs"][C["ct_threshold"]], errors="coerce").dropna().unique()
+        issues.append(_issue("INFO", "runs", "threshold", f"per-run Ct threshold read from the data: {sorted(thr)} (default rule {CT_MAX:g} not used)"))
     # 5. retest links: must point to an existing, different test of the SAME sample (brief, P-04)
     t = d.get("tests")
     if t is not None and C["retest_of"] in t.columns and C["test"] in t.columns:
@@ -132,10 +147,46 @@ def check_columns(d):   # kept for backwards compatibility with the starter
     return [i["message"] for i in schema_gate(d) if i["check"] == "column" and i["level"] == "ERROR"]
 
 
+def target_gram(d):
+    """{target: (sign, shape)} expected Gram morphology: P-01 columns first (data), else the reference file."""
+    from .reference import lookup
+    t = d["targets"]; out = {}
+    for _, r in t.iterrows():
+        code = r[C["t_code"]]
+        sign = str(r.get(C["t_gram_sign"], "") or "").strip().lower() if C["t_gram_sign"] in t.columns else ""
+        shape = str(r.get(C["t_gram_shape"], "") or "").strip().lower() if C["t_gram_shape"] in t.columns else ""
+        sign, shape = ("" if sign == "nan" else sign), ("" if shape == "nan" else shape)
+        if not (sign or shape) and not (C["t_gram_sign"] in t.columns or C["t_gram_shape"] in t.columns):
+            ref = lookup(code)
+            sign, shape = (ref["gram_sign"], ref["gram_shape"]) if ref else ("", "")
+        if sign or shape:
+            out[code] = (sign or None, shape or None)
+    return out
+
+
+def run_thresholds(d):
+    """Detection threshold per run: the data's own column if present (e.g. 40), else the lab rule CT_MAX (45)."""
+    r = d["runs"]
+    thr = pd.to_numeric(r[C["ct_threshold"]], errors="coerce") if C["ct_threshold"] in r.columns else pd.Series(float("nan"), index=r.index)
+    return pd.Series(thr.fillna(CT_MAX).values, index=r[C["run"]].values)
+
+
 def ct_wide(d):
+    """One row per test, one column per target; a Ct above its run's threshold counts as NOT detected."""
     ct = d["ct"].copy(); ct[C["ct"]] = pd.to_numeric(ct[C["ct"]], errors="coerce")
-    ct.loc[ct[C["ct"]] > CT_MAX, C["ct"]] = float("nan")
+    run_of = d["tests"].drop_duplicates(C["test"]).set_index(C["test"])[C["run"]]
+    limit = ct[C["test"]].map(run_of).map(run_thresholds(d)).fillna(CT_MAX)
+    ct.loc[ct[C["ct"]] > limit, C["ct"]] = float("nan")
     return ct.pivot_table(index=C["test"], columns=C["t_code"], values=C["ct"], aggfunc="min")
+
+
+def ct_wells(d):
+    """{(test, target): well} when P-05 carries a well per target (some plates put each mix in its own row)."""
+    ct = d["ct"]
+    if C["well"] not in ct.columns:
+        return {}
+    w = ct.dropna(subset=[C["well"]])
+    return {(t, g): str(x) for t, g, x in zip(w[C["test"]], w[C["t_code"]], w[C["well"]])}
 
 
 def target_kinds(d):
@@ -147,10 +198,15 @@ def target_kinds(d):
         if any(w in txt for w in VIRUS_WORDS): return "virus"
         if any(w in txt for w in BACTERIA_WORDS): return "bacteria"
         return None
+    from .reference import lookup
     t = d["targets"]; kinds = {}
     for _, r in t.iterrows():
         code = str(r[C["t_code"]]).strip().lower()
         kind = classify(str(r.get(C["t_kind"], "")).lower(), code) if C["t_kind"] in t.columns else None
+        if kind is None and classify(code, code) == "ic":
+            kind = "ic"
+        if kind is None and lookup(code) and lookup(code)["kind"] in ("bacteria", "virus"):
+            kind = lookup(code)["kind"]                  # optional reference file (species knowledge)
         if kind is None:
             txt = " ".join(str(r.get(c, "")) for c in [C["t_kind"], C["t_panel"], C["t_code"]]).lower()
             kind = classify(txt, code) or "bacteria"

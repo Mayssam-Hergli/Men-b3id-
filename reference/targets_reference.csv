@@ -1,0 +1,17 @@
+name_contains,kind,gram_sign,gram_shape,source
+meningitidis,bacteria,negative,cocci,Neisseria meningitidis: Gram-negative diplococcus
+pneumoniae,bacteria,positive,cocci,Streptococcus pneumoniae: Gram-positive (diplo)coccus
+agalactiae,bacteria,positive,cocci,Streptococcus agalactiae (group B strep): Gram-positive coccus
+gbs,bacteria,positive,cocci,Group B streptococcus: Gram-positive coccus
+influenzae,bacteria,negative,bacilli,Haemophilus influenzae: Gram-negative coccobacillus
+monocytogenes,bacteria,positive,bacilli,Listeria monocytogenes: Gram-positive bacillus
+listeria,bacteria,positive,bacilli,Listeria monocytogenes: Gram-positive bacillus
+coli,bacteria,negative,bacilli,Escherichia coli (K1): Gram-negative bacillus
+hsv,virus,,,Herpes simplex virus
+vzv,virus,,,Varicella-zoster virus
+hhv,virus,,,Human herpesvirus
+cmv,virus,,,Cytomegalovirus
+ebv,virus,,,Epstein-Barr virus
+herpes,virus,,,Herpesviridae
+mumps,virus,,,Mumps virus
+crypto,fungus,,,Cryptococcus (yeast; Gram not informative)

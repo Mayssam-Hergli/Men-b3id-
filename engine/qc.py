@@ -1,11 +1,24 @@
 """Controls audit: recompute run status from CP/CN; per-sample IC rule."""
 import numpy as np, pandas as pd
-from .config import C, CT_MAX, IC_K_MAD, IC_MAD_FLOOR, CP_WORDS, CN_WORDS
+from .config import (C, CT_MAX, IC_K_MAD, IC_MAD_FLOOR, CP_WORDS, CN_WORDS, DECLARED_VALID_WORDS,
+                     DECLARED_INVALID_WORDS)
+from .load import run_thresholds
+
+
+def normalise_declared(v):
+    """The lab's declared status in any language -> VALID / INVALID / UNDECIDED ('À vérifier', empty, ...)."""
+    x = str(v).strip().lower()
+    if not x or x == "nan": return "UNDECIDED"
+    if any(w in x for w in DECLARED_INVALID_WORDS): return "INVALID"      # checked first: 'invalid' contains 'valid'
+    if any(w in x for w in DECLARED_VALID_WORDS): return "VALID"
+    return "UNDECIDED"
+
 
 def audit_runs(d, kinds):
     ctrl = d["controls"].copy()
     ctrl[C["ct"]] = pd.to_numeric(ctrl[C["ct"]], errors="coerce")
-    det = ctrl[C["ct"]].notna() & (ctrl[C["ct"]] <= CT_MAX)
+    limit = ctrl[C["run"]].map(run_thresholds(d)).fillna(CT_MAX)            # per-run threshold if the data has one
+    det = ctrl[C["ct"]].notna() & (ctrl[C["ct"]] <= limit)
     typ = ctrl[C["ctrl_type"]].astype(str).str.upper()
     rows = []
     groups = dict(list(ctrl.groupby(C["run"])))
@@ -29,9 +42,12 @@ def audit_runs(d, kinds):
     q = pd.DataFrame(rows)
     if C["declared"] in d["runs"]:
         q = q.merge(d["runs"][[C["run"], C["declared"]]], on=C["run"], how="left")
-        q["disagrees_with_lab"] = q["recomputed"].str.upper() != q[C["declared"]].astype(str).str.upper().str.strip()
+        q["declared_norm"] = q[C["declared"]].map(normalise_declared)
+        # disagreement only when the lab took a position; 'to check' is flagged separately
+        q["disagrees_with_lab"] = q["declared_norm"].isin(["VALID", "INVALID"]) & (q["declared_norm"] != q["recomputed"])
+        q["lab_undecided"] = q["declared_norm"] == "UNDECIDED"
     else:
-        q[C["declared"]], q["disagrees_with_lab"] = None, False
+        q[C["declared"]], q["declared_norm"], q["disagrees_with_lab"], q["lab_undecided"] = None, "UNDECIDED", False, True
     return q
 
 def blind_spots(runs_q, d):

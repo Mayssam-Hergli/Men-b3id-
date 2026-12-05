@@ -69,10 +69,12 @@ flowchart LR
 |---|---|---|
 | Trace | decontam (Davis 2018) | Late Ct (a tiny constant dose) points to contamination |
 | Splash | SCRuB (Austin 2023) | A stronger same-target well or the CP within 1.5 wells |
-| Body disagrees | FilmArray ME false-positive studies | PCR says germ; cells, protein, glucose, Gram and culture say sterile |
+| Body disagrees | FilmArray ME false-positive studies | PCR says germ; cells, protein, glucose, Gram and culture say sterile. Gram only supports the PCR when its morphology matches the target |
 | Bench | our stratification | The hood produces more positives without CSF support than the lab average |
 
 Antibiotics before sampling or immunosuppression weaken the body axis, so those cases go to INCONCLUSIVE, never to contamination.
+The same independent method also audits **negatives**: a PCR negative whose Gram shows bacteria or whose culture is
+positive becomes `NEGATIVE_LIMITED` (possible false negative or organism outside the panel).
 
 ## How we generalise to P-09 (unseen data)
 
@@ -89,14 +91,34 @@ Antibiotics before sampling or immunosuppression weaken the body axis, so those 
 
 ## Real data procedure
 
+**Challenge files (P-01 … P-08 CSVs):**
+
 ```bash
 python recon.py data/real            # see the real column names and every detected target
 # edit ONLY engine/config.py (right-hand side of C = {...}) until the schema gate passes
-python run.py data/real outputs
+python run.py data/real outputs/real
 pytest && python tests/fake_p09.py data/real
 ```
 
+**One long table instead (e.g. the workshop workbook `Jeu_donnees_microbiologie_clinique_MAJ.xlsx`):**
+
+```bash
+python tools/import_long.py data/real/<workbook>.xlsx data/real   # -> P-00 … P-07 CSVs next to it
+python run.py data/real outputs/real
+```
+
+The adapter's column map is `LONG = {...}` in `engine/config.py`. It writes the target type and expected Gram
+morphology into P-01, so that knowledge travels with the data (renamed codes keep their meaning), and it records
+the source file's SHA-256 in P-00.
+
 `data/real/` is git-ignored (competition data stays out of the public repo).
+
+### Reference knowledge (optional): `reference/targets_reference.csv`
+
+Species knowledge that a lab tech knows by heart (meningococcus = Gram-negative diplococcus, HSV = virus, ...).
+It lives in a CSV, **not in the code**, and is used only when the data itself doesn't say. A target that matches no row
+(e.g. renamed P-09 codes) falls back to the generic rules. It lets the body axis check **Gram concordance**:
+a Gram stain showing a *different* organism no longer "confirms" a PCR positive, it makes the case INCONCLUSIVE.
 
 ## Honesty rules built into the tool
 

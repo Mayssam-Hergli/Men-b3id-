@@ -14,7 +14,7 @@ from .config import C, REPLAY_MIN_EVENTS, REPLAY_MIN_RATIO, REPLAY_ALPHA
 from .rules import bench_ratios
 
 
-def replay(big, kinds, wide, S):
+def replay(big, kinds, wide, S, expect=None):
     F, y = S["factors"], S["y_indep"].values
     b = big.reset_index(drop=True)
     dates = pd.to_datetime(b[C["date"]], errors="coerce") if C["date"] in b else pd.Series(pd.NaT, index=b.index)
@@ -34,7 +34,7 @@ def replay(big, kinds, wide, S):
                 rows.append(dict(step=step + 1, run=rr["run"], date=rr["date"], factor=f, level=lvl, n=n, unexpected=k,
                                  rate=rate, rate_rest=rate_rest, ratio=ratio, p=p,
                                  alarm=bool(k >= REPLAY_MIN_EVENTS and ratio >= REPLAY_MIN_RATIO and p < REPLAY_ALPHA)))
-        for hood, ratio in bench_ratios(b[seen], kinds, wide).items():
+        for hood, ratio in bench_ratios(b[seen], kinds, wide, expect).items():
             bench_rows.append(dict(step=step + 1, run=rr["run"], date=rr["date"], hood=hood, bench_ratio=ratio,
                                    bench_axis=float(np.clip(ratio - 1, 0, 1))))
     T = pd.DataFrame(rows)

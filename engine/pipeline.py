@@ -25,13 +25,19 @@ def build_big(d, wide, runs_q, ic):
     return big
 
 
-def control_cts(d):
-    """{(run, target): [(well, Ct), ...]} for every detected control signal (CP leak source for axis 2)."""
+def control_cts(d, kinds=None):
+    """{(run, target): [(well, Ct), ...]} for every detected control signal (leak sources for the splash axis).
+    A CP row whose target is not a panel target (e.g. one generic 'positive control' row) contains ALL targets:
+    it is stored under the wildcard key (run, '*')."""
+    from .config import CP_WORDS
     ctrl = d["controls"].copy(); ctrl[C["ct"]] = pd.to_numeric(ctrl[C["ct"]], errors="coerce")
-    ctrl = ctrl[ctrl[C["ct"]] <= CT_MAX]
+    ctrl = ctrl[ctrl[C["ct"]] <= ctrl[C["run"]].map(load.run_thresholds(d)).fillna(CT_MAX)]
+    kinds = kinds or {}
     out = {}
     for _, r in ctrl.iterrows():
-        out.setdefault((r[C["run"]], r[C["t_code"]]), []).append((r[C["well"]], r[C["ct"]]))
+        is_cp = any(w in str(r[C["ctrl_type"]]).upper() for w in CP_WORDS)
+        key = r[C["t_code"]] if (r[C["t_code"]] in kinds or not is_cp) else "*"
+        out.setdefault((r[C["run"]], key), []).append((r[C["well"]], r[C["ct"]]))
     return out
 
 
@@ -46,11 +52,12 @@ def run(folder, with_stats=True):
     runs_q = qc.audit_runs(d, kinds); ic = qc.ic_status(d, wide, kinds)
     runs_q = qc.blind_spots(runs_q, d)
     big = build_big(d, wide, runs_q, ic)
-    v = rules.verdicts(big, kinds, wide, control_cts(d))
-    R.update(data=d, kinds=kinds, wide=wide, run_audit=runs_q, ic=ic, big=big, verdicts=v,
+    expect = load.target_gram(d)
+    v = rules.verdicts(big, kinds, wide, control_cts(d, kinds), load.ct_wells(d), expect)
+    R.update(data=d, kinds=kinds, expect=expect, wide=wide, run_audit=runs_q, ic=ic, big=big, verdicts=v,
              seal=seal.seal([df.attrs["path"] for df in d.values() if df.attrs.get("path")], v[VERDICT_COLS]))
     if with_stats:
         from . import stats, replay
         R["stats"] = stats.analyse(big, v, kinds, wide, runs_q, d)
-        R["replay"] = replay.replay(big, kinds, wide, R["stats"])
+        R["replay"] = replay.replay(big, kinds, wide, R["stats"], expect)
     return R

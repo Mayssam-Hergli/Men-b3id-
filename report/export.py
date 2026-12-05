@@ -104,7 +104,8 @@ def build_html(R):
     vc = V["final_call"].value_counts()
     concl = [
         f"{len(V)} tests on {len(Q)} runs. Verdicts: " + ", ".join(f"{ICON[c]} {c} {int(vc.get(c, 0))}" for c, _, _ in CALLS) + ".",
-        f"Run audit: {n_inv} run(s) not valid after recomputing CP/CN; {n_dis} disagreement(s) with the lab's declared status; "
+        f"Run audit: {n_inv} run(s) not valid after recomputing CP/CN; {n_dis} disagreement(s) with the lab's declared status "
+        f"({int(Q['lab_undecided'].sum()) if 'lab_undecided' in Q else 0} run(s) left undecided by the lab); "
         f"{n_bs} run(s) where samples were set up in a hood the negative control did not cover (blind spot).",
         "Top suspect: " + S["headline"], S["sensitivity"], "Replay: " + RP["headline"],
     ]
@@ -122,7 +123,7 @@ def build_html(R):
     audit = Q.copy()
     for c in ["cn_hoods", "sample_hoods", "uncovered_hoods", "cp_failed", "cn_detected"]:
         audit[c] = audit[c].map(lambda x: ", ".join(map(str, x)))
-    acols = [c for c in [C["run"], C["date"], C["declared"], "recomputed", "disagrees_with_lab", "cp_failed", "cn_detected", "cn_hoods",
+    acols = [c for c in [C["run"], C["date"], C["declared"], "recomputed", "disagrees_with_lab", "lab_undecided", "cp_failed", "cn_detected", "cn_hoods",
                          "sample_hoods", "blind_spot", "n_tests"] if c in audit.columns]
 
     cl_html = ""

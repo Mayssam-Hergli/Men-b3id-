@@ -19,7 +19,8 @@ MISSING = "(missing)"
 PIPELINE_COLS = {"run_recomputed", "cn_hoods", "ic_ct", "ic_limit", "ic_status"}
 # derived factor -> the factor it is computed from: they are collinear BY CONSTRUCTION, not confounders
 DERIVED_FROM = {"cn_blind_spot": "hood"}
-NOT_FACTORS = ("test", "sample", "run", "family", "reported", "retest_of", "declared", "date")
+NOT_FACTORS = ("test", "sample", "run", "family", "reported", "retest_of", "declared", "date", "patient", "age",
+               "ct_threshold", "result_status", "fever", "headache", "neck", "appearance")  # ids, outcomes, symptoms
 
 
 # ---------------------------------------------------------------- 1. outcome

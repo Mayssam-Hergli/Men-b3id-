@@ -167,7 +167,7 @@ if page == PAGES[1]:
     if only_pos: T = T[T["target"].notna()]
     T = T.assign(call=T["final_call"].map(lambda f: f"{CALL[f][0]} {f}"))
     st.dataframe(T[["test_id", C["run"], C["well"], C["hood"], "technical_validity", "call", "confidence", "target", "ct_min",
-                    "justification", "evidence"]], width="stretch", hide_index=True,
+                    "independent_flag", "justification", "evidence"]], width="stretch", hide_index=True,
                  column_config={"confidence": st.column_config.ProgressColumn("confidence", min_value=0, max_value=1, format="%.2f"),
                                 "ct_min": st.column_config.NumberColumn("Ct", format="%.1f")})
     st.download_button("⬇ verdicts.csv", V[pipeline.VERDICT_COLS].to_csv(index=False).encode("utf-8"), "verdicts.csv", "text/csv", type="primary")
@@ -186,12 +186,13 @@ elif page == PAGES[2]:
                "compared with the lab's declared status. A clean CN only proves ITS OWN hood stayed clean.")
     c1, c2, c3, c4 = st.columns(4)
     tile(c1, len(Q), "runs"); tile(c2, int((Q["recomputed"] != "VALID").sum()), "runs not valid (recomputed)")
-    tile(c3, int(Q["disagrees_with_lab"].sum()), "disagree with lab"); tile(c4, int(Q["blind_spot"].sum()), "runs with a CN blind spot")
+    tile(c3, f'{int(Q["disagrees_with_lab"].sum())} / {int(Q.get("lab_undecided", pd.Series(dtype=bool)).sum())}', "disagree / lab undecided"); tile(c4, int(Q["blind_spot"].sum()), "runs with a CN blind spot")
     rows = []
     for _, q in Q.iterrows():
         st_c = STATUS["good"] if q["recomputed"] == "VALID" else STATUS["critical"]
         rows.append(dict(run=q[C["run"]], date=q.get(C["date"]), recomputed=("✓ " if q["recomputed"] == "VALID" else "✗ ") + q["recomputed"],
-                         declared=q.get(C["declared"]), disagrees="⚠ yes" if q["disagrees_with_lab"] else "no",
+                         declared=q.get(C["declared"]),
+                         disagrees="⚠ yes" if q["disagrees_with_lab"] else ("lab undecided" if q.get("lab_undecided") else "no"),
                          CP="✓" if q["cp_ok"] else "✗ failed: " + ", ".join(q["cp_failed"]),
                          CN="✓ clean" if q["cn_ok"] else "✗ signal: " + ", ".join(q["cn_detected"]),
                          CN_hood=", ".join(map(str, q["cn_hoods"])), sample_hoods=", ".join(q["sample_hoods"]),
