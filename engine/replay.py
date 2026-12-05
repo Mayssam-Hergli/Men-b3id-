@@ -55,9 +55,9 @@ def _headline(A, events, order, top):
     last = events["date"].max()
     days = (last - first["date"]).days if pd.notna(last) and pd.notna(first["date"]) else None
     when = f"{first['date']:%Y-%m-%d}" if pd.notna(first["date"]) else "?"
+    vs = f"x{first['ratio']:.1f} the rest of the lab" if np.isfinite(first["ratio"]) else "none elsewhere"
     s = (f"Alarm on {first['factor']} = {first['level']} would have fired after run {int(first['step'])}/{len(order)} "
-         f"({first['run']}, {when}): {int(first['unexpected'])}/{int(first['n'])} unexpected so far, "
-         (f"x{first['ratio']:.1f} the rest of the lab" if np.isfinite(first['ratio']) else "none elsewhere") + f", p={first['p']:.3g}.")
+         f"({first['run']}, {when}): {int(first['unexpected'])}/{int(first['n'])} unexpected so far, {vs}, p={first['p']:.3g}.")
     if days is not None and days > 0:
         s += f" That is {days} days before the last unexpected positive; {len(after)} unexpected positive(s) came after it."
     if len(A) > 1:
