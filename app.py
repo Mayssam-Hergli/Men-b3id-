@@ -415,48 +415,21 @@ elif page == PAGES[7]:
 
 # ================================================================== ⑨ family cluster
 elif page == PAGES[8]:
+    from engine.findings import family_clusters, SEQUENCING_PLAN
     st.title("Family cluster")
-    fam = C["family"]
-    if fam not in B.columns:
-        st.info(f"No '{fam}' column: cluster analysis unavailable."); st.stop()
-    hit_fams = VB.loc[VB["target"].notna(), fam].dropna().unique()
-    groups = VB[VB[fam].isin(hit_fams)].groupby(fam)[C["sample"]].nunique()
-    groups = groups[groups >= 2].index.tolist()
-    if not groups:
-        st.info("No family name shared by ≥ 2 patients with a detected target."); st.stop()
-    g_sel = st.selectbox("Family name (fictitious)", groups)
-    F = VB[VB[fam] == g_sel].copy()
-    F["csf_signs"] = [f"{int(n)}/{int(m)}" if pd.notna(n) else "" for n, m in zip(F["n_signs"], F["n_signs_max"])]
-    cols = [c for c in ["test_id", C["sample"], C["dept"], C[ "date"], C["run"], C["hood"], C["well"], "target", "ct_min", "csf_signs",
-                        C["wbc"], C["glucose"], C["gram"], C["culture"], C["abx"], "final_call", "justification"] if c in F.columns]
-    st.dataframe(F[cols].sort_values(C["date"] if C["date"] in F else "test_id"), width="stretch", hide_index=True)
-    det = F[F["target"].notna()]
-    ctrl = R["data"]["controls"].copy(); ctrl["ct_num"] = pd.to_numeric(ctrl[C["ct"]], errors="coerce")
-    cp_t = ctrl[ctrl[C["ctrl_type"]].astype(str).str.upper().str.contains("CP|POS") & (ctrl["ct_num"] <= CT_MAX)]
-    checks = []
-    checks.append(("Same species detected?", ", ".join(sorted(det["target"].astype(str).unique()))))
-    checks.append(("Shared run?", "yes: " + ", ".join(det[C["run"]].astype(str)[det[C["run"]].duplicated(keep=False)].unique()) if det[C["run"]].duplicated().any() else "no, all different runs"))
-    checks.append(("Shared setup hood?", ", ".join(f"{h}: {n}" for h, n in det[C["hood"]].astype(str).value_counts().items())))
-    checks.append(("Departments", ", ".join(det[C["dept"]].astype(str).unique()) if C["dept"] in det else "n/a"))
-    same_cp = [f"{r['test_id']} ({r[C['run']]})" for _, r in det.iterrows()
-               if ((cp_t[C["run"]] == r[C["run"]]) & (cp_t[C["t_code"]] == r["target"])).any()]
-    checks.append(("Target also in that run's CP (possible CP leak)?", ", ".join(same_cp) if same_cp else "no"))
-    checks.append(("Splash source flagged by the engine?", ", ".join(f"{t} ← well {w}" for t, w in zip(det["test_id"], det["splash_source"]) if w) or "none"))
-    checks.append(("Our verdicts", ", ".join(f"{t}: {CALL[f][0]} {f}" for t, f in zip(det["test_id"], det["final_call"]))))
+    clusters = family_clusters(R)
+    if not clusters:
+        st.info(f"No family name ('{C['family']}') shared by >= 2 patients with a detected target."); st.stop()
+    names = [c["family"] for c in clusters]
+    cl = clusters[names.index(st.selectbox("Family name (fictitious)", names))]
+    st.dataframe(cl["table"], width="stretch", hide_index=True)
     st.markdown("#### What the PCR data can and cannot say")
-    st.table(pd.DataFrame(checks, columns=["question", "answer from the data"]))
+    st.table(pd.DataFrame(cl["checks"], columns=["question", "answer from the data"]))
     st.warning("PCR proves the SPECIES, never the STRAIN. Same family name + same target is not evidence of a family outbreak, "
                "and different runs/hoods do not prove different strains either.")
-    st.markdown("""#### Sequencing plan (to decide)
-1. **Genogroup PCR** (e.g. serogroup-specific PCR) on the original CSF extracts of the three patients: different genogroups ⇒ not one strain.
-2. **Culture-free whole-genome sequencing directly from the original CSF**: selective whole-genome amplification (SWGA) or probe capture,
-   then **cgMLST** and **porA / fetA** typing compared on **PubMLST**.
-3. **Also sequence the positive-control (CP) strain** used on those runs. *If the three patients match the CP strain, it is lab contamination, not a family outbreak.*
-4. Precautions: late-Ct samples carry little DNA and may fail to give a genome (≈ half of CSF specimens gave high-quality genomes in surveillance studies);
-   a failed sequence is *no result*, not a negative. Process in a separate clean hood, with an extraction blank and a no-template control sequenced alongside.
-5. In parallel, check epidemiological links (shared household, contact dates) — the data here only contain a fictitious family name.""")
+    st.markdown("#### Sequencing plan (to decide)")
+    st.markdown("\n".join(f"{i}. {s}" for i, s in enumerate(SEQUENCING_PLAN, 1)))
 
-# ================================================================== ⑩ seal & report
 elif page == PAGES[9]:
     st.title("Seal & report")
     sl = R["seal"]
