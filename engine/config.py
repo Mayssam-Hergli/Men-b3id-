@@ -52,6 +52,11 @@ JOINS = [  # (child file, child col, parent file, parent col) : every child valu
 YES_WORDS = ("yes", "oui", "true", "1", "y", "o")
 GRAM_NEG_WORDS = ("aucun", "none", "no ", "non réalisé", "non realise", "not done", "nan")
 CULTURE_NEG_WORDS = ("nég", "neg", "stérile", "steril", "cours", "pending", "nan", "non")
+# target kind (P-01): read from the type column first; these words are only a fallback on type/panel/code text
+IC_WORDS = ("internal", "control", "interne", "contrôle")       # + a code that is exactly "IC"
+VIRUS_WORDS = ("vir", "v1", "v2")                               # Allplex V1/V2 = viral panels (brief §01)
+BACTERIA_WORDS = ("bact", "-b", "mb")
+CP_WORDS, CN_WORDS = ("CP", "POS"), ("CN", "NEG")               # P-03 control_type values
 
 # ---------------- QC + verdict thresholds ----------------
 CT_MAX = 45.0                 # lab rule from the brief: Ct <= 45 = detected

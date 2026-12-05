@@ -1,6 +1,6 @@
 """Shared findings for the app and the report: undecidable cases + what to do, and family clusters."""
 import pandas as pd
-from .config import C, CT_MAX
+from .config import C, CT_MAX, CP_WORDS
 from .rules import _yes
 
 SEQUENCING_PLAN = [
@@ -64,7 +64,7 @@ def family_clusters(R, same_target=True):
         sizes = sizes[[same.get(f, 0) >= 2 for f in sizes.index]]
     sizes = sizes.loc[sorted(sizes.index, key=lambda f: (-same.get(f, 0), -sizes[f], str(f)))]
     ctrl = d["controls"].copy(); ctrl["ct_num"] = pd.to_numeric(ctrl[C["ct"]], errors="coerce")
-    cp = ctrl[ctrl[C["ctrl_type"]].astype(str).str.upper().str.contains("CP|POS") & (ctrl["ct_num"] <= CT_MAX)]
+    cp = ctrl[ctrl[C["ctrl_type"]].astype(str).str.upper().str.contains("|".join(CP_WORDS)) & (ctrl["ct_num"] <= CT_MAX)]
     out = []
     for name in sizes.index:
         F = VB[VB[fam] == name].copy()

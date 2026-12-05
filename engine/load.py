@@ -139,10 +139,20 @@ def ct_wide(d):
 
 
 def target_kinds(d):
-    """bacteria / virus / ic per target, read from P-01 (never hard-coded)."""
+    """bacteria / virus / ic per target, read from P-01 (never hard-coded).
+    1) the type column alone decides when it is explicit; 2) otherwise words in type + panel + code (config vocabularies)."""
+    from .config import IC_WORDS, VIRUS_WORDS, BACTERIA_WORDS
+    def classify(txt, code):
+        if any(w in txt for w in IC_WORDS) or re.match(r"^ic([^a-z]|$)", code): return "ic"
+        if any(w in txt for w in VIRUS_WORDS): return "virus"
+        if any(w in txt for w in BACTERIA_WORDS): return "bacteria"
+        return None
     t = d["targets"]; kinds = {}
     for _, r in t.iterrows():
-        txt = " ".join(str(r.get(c, "")) for c in [C["t_kind"], C["t_panel"], C["t_code"]]).lower()
-        kinds[r[C["t_code"]]] = ("ic" if ("internal" in txt or txt.split()[-1] in ("ic",) or "control" in txt)
-                                 else "virus" if ("vir" in txt or "v1" in txt or "v2" in txt) else "bacteria")
+        code = str(r[C["t_code"]]).strip().lower()
+        kind = classify(str(r.get(C["t_kind"], "")).lower(), code) if C["t_kind"] in t.columns else None
+        if kind is None:
+            txt = " ".join(str(r.get(c, "")) for c in [C["t_kind"], C["t_panel"], C["t_code"]]).lower()
+            kind = classify(txt, code) or "bacteria"
+        kinds[r[C["t_code"]]] = kind
     return kinds

@@ -1,6 +1,6 @@
 """Controls audit: recompute run status from CP/CN; per-sample IC rule."""
 import numpy as np, pandas as pd
-from .config import C, CT_MAX, IC_K_MAD, IC_MAD_FLOOR
+from .config import C, CT_MAX, IC_K_MAD, IC_MAD_FLOOR, CP_WORDS, CN_WORDS
 
 def audit_runs(d, kinds):
     ctrl = d["controls"].copy()
@@ -15,8 +15,8 @@ def audit_runs(d, kinds):
             rows.append({C["run"]: run, "cp_ok": False, "cn_ok": False, "recomputed": "NO_CONTROLS",
                          "cn_hoods": [], "cp_failed": [], "cn_detected": []}); continue
         gi = g.index
-        cp = gi[typ[gi].str.contains("CP|POS")]
-        cn = gi[typ[gi].str.contains("CN|NEG")]
+        cp = gi[typ[gi].str.contains("|".join(CP_WORDS))]
+        cn = gi[typ[gi].str.contains("|".join(CN_WORDS))]
         is_ic = g[C["t_code"]].map(kinds).eq("ic")
         cp_t, cn_t = cp[~is_ic[cp].values], cn[~is_ic[cn].values]          # IC is not judged on controls
         cp_ok = bool(det[cp_t].all()) if len(cp) else False                 # every CP target must light up
