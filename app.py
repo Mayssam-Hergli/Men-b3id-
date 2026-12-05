@@ -96,7 +96,11 @@ PAGES = ["① Data & schema gate", "② Verdicts", "③ Run audit", "④ Plate t
 with st.sidebar:
     st.markdown("## ⚖ ALETHEIA")
     st.markdown('<div class="sim">Lie detector for PCR results · BIOCRYPT 1.0<br>Simulated data, not clinical.</div>', unsafe_allow_html=True)
-    page = st.radio("Page", PAGES, label_visibility="collapsed")
+    try:                                               # deep link: ?page=4 opens the plate twin
+        start = min(max(int(st.query_params.get("page", 1)) - 1, 0), len(PAGES) - 1)
+    except ValueError:
+        start = 0
+    page = st.radio("Page", PAGES, index=start, label_visibility="collapsed")
     st.divider()
     candidates = [p for p in ["data/real", "fake_data"] if os.path.isdir(p) and any(f.endswith(".csv") for f in os.listdir(p))]
     folder = st.selectbox("Dataset folder", candidates + ["(other path)"], index=0 if candidates else 0)
@@ -220,7 +224,9 @@ elif page == PAGES[3]:
     st.caption("Each well of the run: colour = setup hood, size = signal strength (lower Ct = bigger), symbol + icon = our verdict. "
                f"CP/CN wells outlined. Dashed ring = splash reach ({SPLASH_DIST:g} wells).")
     order = RP["order"]["run"].astype(str).tolist() or sorted(Q[C["run"]].astype(str))
-    run = st.select_slider("Run (date order)", options=order, value=order[0])
+    sus = VB[VB["target"].notna() & (VB["final_call"] != "CONFIRMED_POSITIVE")][C["run"]].astype(str).value_counts()
+    default_run = next((r for r in sus.index if r in order), order[0])          # open on the most suspicious run
+    run = st.select_slider("Run (date order)", options=order, value=default_run)
     q = Q[Q[C["run"]].astype(str) == run].iloc[0]
     st.markdown(badge(("✓ " if q["recomputed"] == "VALID" else "✗ ") + f"recomputed {q['recomputed']}", STATUS["good"] if q["recomputed"] == "VALID" else STATUS["critical"])
                 + badge(f"declared {q.get(C['declared'])}", INK2)
@@ -274,7 +280,7 @@ elif page == PAGES[4]:
     st.caption("Four independent axes, 0 = looks like infection, 1 = looks like contamination. "
                "Trace (late, constant Ct · decontam) · Splash (stronger same-target neighbour or CP · SCRuB) · "
                "Body disagrees (CSF cells/protein/glucose/Gram/culture say sterile) · Bench (hood enriched in low-support positives). "
-               f"Weights: {W}.")
+               "Weights: " + ", ".join(f"{k} {v:.2f}" for k, v in W.items()) + ".")
     P = VB[VB["target"].notna()].copy()
     if not len(P):
         st.info("No positive test in this dataset."); st.stop()
@@ -290,7 +296,7 @@ elif page == PAGES[4]:
         fig = go.Figure(go.Scatterpolar(r=vals + vals[:1], theta=axes + axes[:1], fill="toself", name=r["test_id"],
                                         line=dict(color=colr, width=2), fillcolor=colr, opacity=.55,
                                         hovertemplate="%{theta}: %{r:.2f}<extra></extra>"))
-        fig.update_polars(bgcolor=SURF, radialaxis=dict(range=[0, 1], gridcolor=GRID, linecolor=AXIS, tickfont=dict(color=MUTED)),
+        fig.update_polars(bgcolor=SURF, radialaxis=dict(range=[0, 1], angle=45, tickangle=45, gridcolor=GRID, linecolor=AXIS, tickfont=dict(color=MUTED, size=10)),
                           angularaxis=dict(gridcolor=GRID, linecolor=AXIS, tickfont=dict(color=INK2)))
         col.plotly_chart(layout(fig, 360, showlegend=False, title=dict(text=f"{r['test_id']} · score {r['contamination_score']:.2f}", font=dict(color=INK))),
                          width="stretch")
@@ -328,8 +334,10 @@ elif page == PAGES[5]:
                            customdata=np.stack([rt["p_fisher"], rt["caveat"]], axis=-1),
                            hovertemplate="%{y}: %{x:.0%} (%{text})<br>Fisher p=%{customdata[0]:.3g}<br>%{customdata[1]}<extra></extra>"))
     overall = S["y"].mean()
-    fig.add_vline(x=overall, line=dict(color=MUTED, dash="dot"), annotation_text=f"lab average {overall:.0%}", annotation_font_color=MUTED)
-    st.plotly_chart(layout(fig, 120 + 34 * len(rt), xaxis_tickformat=".0%", xaxis_title=f"unexpected-positive rate by {A}", bargap=.35), width="stretch")
+    fig.add_vline(x=overall, line=dict(color=MUTED, dash="dot"))
+    fig.add_annotation(x=overall, y=1, yref="paper", yanchor="bottom", showarrow=False, text=f"lab average {overall:.0%}", font=dict(color=MUTED))
+    st.plotly_chart(layout(fig, 140 + 34 * len(rt), xaxis_tickformat=".0%", xaxis_title=f"unexpected-positive rate by {A}", bargap=.35,
+                           xaxis_range=[0, max(float(rt["rate"].max()), overall) * 1.2 or 1]), width="stretch")
     pr = S["strat_pairs"]; pr = pr[(pr["factor_a"] == A) & (pr["factor_b"] == Bf)]
     if len(pr):
         p = pr.iloc[0]
@@ -393,25 +401,31 @@ elif page == PAGES[6]:
 # ================================================================== ⑧ evidence map
 elif page == PAGES[7]:
     st.title("Evidence map")
-    st.caption("Each test → the files and columns its verdict rests on → the verdict. Every conclusion can be traced to its pieces.")
+    st.caption("Evidence (file · column) → test → verdict. Every conclusion can be traced back to the pieces it rests on.")
     from pyvis.network import Network
     mode = st.radio("Show", ["positives", "non-reliable negatives", "pick tests"], horizontal=True)
     if mode == "positives": T = V[V["target"].notna()]
     elif mode == "non-reliable negatives": T = V[V["target"].isna() & (V["final_call"] != "NEGATIVE_RELIABLE")]
     else: T = V[V["test_id"].isin(st.multiselect("Tests", V["test_id"].tolist(), default=V["test_id"].tolist()[:3]))]
-    net = Network(height="640px", width="100%", bgcolor=SURF, font_color=INK, directed=True, cdn_resources="in_line")
-    net.barnes_hut(gravity=-6000, spring_length=140)
-    for fc in T["final_call"].unique():
-        net.add_node("V:" + fc, label=f"{CALL[fc][0]} {fc}", color=CALL[fc][1], shape="box", font={"color": "#0b0b0b"})
+    h = max(520, 34 * len(T) + 120)
+    net = Network(height=f"{h}px", width="100%", bgcolor=SURF, font_color=INK, directed=True, cdn_resources="in_line")
+    net.set_options(json.dumps({"layout": {"hierarchical": {"enabled": True, "direction": "LR", "sortMethod": "directed",
+                                                           "levelSeparation": 330, "nodeSpacing": 30}},
+                                "physics": {"enabled": False}, "edges": {"smooth": {"type": "cubicBezier", "forceDirection": "horizontal"}},
+                                "interaction": {"hover": True}}))
+    # level 0: evidence (file · column)  ->  level 1: test  ->  level 2: verdict
     for _, r in T.iterrows():
-        net.add_node("T:" + str(r["test_id"]), label=str(r["test_id"]), color=CAT[0], shape="dot", size=14, title=r["justification"])
+        tnode = "T:" + str(r["test_id"])
+        net.add_node(tnode, label=f"{r['test_id']}" + (f" · {r['target']} Ct {r['ct_min']:.1f}" if pd.notna(r.get("target")) else ""),
+                     color=CAT[0], shape="box", level=1, title=r["justification"], font={"color": "#ffffff", "size": 14})
         for e in [x.strip() for x in str(r["evidence"]).split(";") if x.strip()]:
-            net.add_node("E:" + e, label=e, color=INK2, shape="ellipse", size=8, font={"color": "#0b0b0b", "size": 12})
-            net.add_edge("T:" + str(r["test_id"]), "E:" + e, color=GRID)
-            net.add_edge("E:" + e, "V:" + r["final_call"], color=AXIS, width=.5)
-        net.add_edge("T:" + str(r["test_id"]), "V:" + r["final_call"], color=CALL[r["final_call"]][1], width=2)
-    components.html(net.generate_html(), height=660)
-    st.caption("Hover a test node for its justification. Thick edge = the verdict; thin edges = the evidence used.")
+            net.add_node("E:" + e, label=e, color={"background": AXIS, "border": MUTED}, shape="box", level=0, font={"color": INK, "size": 13})
+            net.add_edge("E:" + e, tnode, color=AXIS, width=1)
+        fc = r["final_call"]
+        net.add_node("V:" + fc, label=f"{CALL[fc][0]} {fc}", color=CALL[fc][1], shape="box", level=2, font={"color": "#0b0b0b", "size": 15})
+        net.add_edge(tnode, "V:" + fc, color=CALL[fc][1], width=3, title=f"confidence {r['confidence']:.2f}")
+    components.html(net.generate_html(), height=h + 20)
+    st.caption("Hover a test for its justification, a verdict edge for its confidence. Drag to rearrange.")
 
 # ================================================================== ⑨ family cluster
 elif page == PAGES[8]:
@@ -430,6 +444,7 @@ elif page == PAGES[8]:
     st.markdown("#### Sequencing plan (to decide)")
     st.markdown("\n".join(f"{i}. {s}" for i, s in enumerate(SEQUENCING_PLAN, 1)))
 
+# ================================================================== ⑩ seal & report
 elif page == PAGES[9]:
     st.title("Seal & report")
     sl = R["seal"]
