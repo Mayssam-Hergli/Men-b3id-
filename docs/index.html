@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ALETHEIA · BIOCRYPT 1.0 pitch</title>
+<meta name="description" content="ALETHEIA: a lie detector for lab results. Real infection, contamination, or can't tell. Simulated data, not clinical.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2313345a'/%3E%3Ctext x='16' y='24' font-size='22' text-anchor='middle' fill='%23db6421' font-family='Arial Black'%3EA%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,700..900&family=Archivo+Black&family=Open+Sans:wght@700;800&family=Roboto+Condensed:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f0f0f0; --navy:#13345a; --navy2:#4a6a8c; --navy3:#a9b8c8; --orange:#db6421; --grey:#9a9a9a;
+  --red:#d32f2f; --green:#2e9e5b; --pale:#dde4ee;
+  --wide:"Archivo Black","Arial Black",Impact,sans-serif;
+  --head:"Archivo","Arial Narrow","Arial Black",sans-serif;
+  --label:"Open Sans","Segoe UI",Arial,sans-serif;
+  --body:"Roboto Condensed","Arial Narrow",Arial,sans-serif;
+  --ease:cubic-bezier(.2,.8,.2,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#0d2440;overflow:hidden;font-family:var(--body);color:var(--navy)}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+
+/* ---------- stage: every slide is 1920x1080, scaled to fit; content box x 108..1812 ---------- */
+#viewport{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+#deck{position:relative;width:1920px;height:1080px;transform-origin:center center;flex:none}
+.slide{position:absolute;inset:0;background:var(--bg);overflow:hidden;opacity:0;visibility:hidden;
+  transition:opacity .45s var(--ease),visibility 0s linear .45s}
+.slide.active{opacity:1;visibility:visible;transition:opacity .45s var(--ease),visibility 0s}
+.pad{position:absolute;left:108px;width:1704px;top:0;bottom:0}
+.pad > *{position:absolute}
+
+/* ---------- type ---------- */
+h2{font-family:var(--head);font-weight:900;font-stretch:88%;font-size:86px;color:var(--navy);text-transform:uppercase;
+   letter-spacing:-1.5px;word-spacing:6px;line-height:.9;left:0;top:112px}
+.label{font-family:var(--label);font-weight:800;text-transform:uppercase;font-size:24px;letter-spacing:.2px}
+.txt{font-family:var(--body);font-size:28px;line-height:1.28;letter-spacing:-.4px}
+.orange{color:var(--orange)}
+.dash-h{height:0;border-top:3px dashed var(--navy)}
+.dash-v{width:0;border-left:3px dashed var(--navy)}
+.big{font-family:var(--head);font-weight:900;font-size:76px;line-height:1;letter-spacing:-1px}
+.note{font-family:var(--body);font-size:20px;color:var(--navy)}
+.stats{width:1704px}
+.stats .s{position:absolute;top:0;width:540px}
+.stats .s .label{font-size:21px;margin-top:12px}
+
+/* ---------- motion primitives: base style = final state (print shows it), .active plays it ---------- */
+@keyframes up{from{opacity:0;transform:translateY(40px)}}
+@keyframes fade{from{opacity:0}}
+@keyframes left{from{opacity:0;transform:translateX(-60px)}}
+@keyframes right{from{opacity:0;transform:translateX(60px)}}
+@keyframes pop{0%{opacity:0;transform:scale(.2)}70%{transform:scale(1.12)}100%{opacity:1;transform:scale(1)}}
+@keyframes growx{from{transform:scaleX(0)}}
+@keyframes growy{from{transform:scaleY(0)}}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(219,100,33,.55)}100%{box-shadow:0 0 0 28px rgba(219,100,33,0)}}
+@keyframes draw{from{stroke-dashoffset:var(--len,2000)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes breathe{50%{transform:scale(1.05)}}
+.active .a-up{animation:up .8s var(--ease) both}
+.active .a-fade{animation:fade 1s ease both}
+.active .a-left{animation:left .8s var(--ease) both}
+.active .a-right{animation:right .8s var(--ease) both}
+.active .a-pop{animation:pop .6s var(--ease) both}
+.active .a-growx{animation:growx 1.1s var(--ease) both;transform-origin:left center}
+.active .a-growy{animation:growy 1s var(--ease) both;transform-origin:center top}
+.active .a-draw{stroke-dasharray:var(--len,2000);animation:draw 2.2s var(--ease) both}
+
+/* ---------- chrome ---------- */
+#progress{position:fixed;left:0;top:0;height:5px;background:var(--orange);z-index:5;transition:width .5s var(--ease)}
+#ui{position:fixed;right:22px;bottom:18px;z-index:5;display:flex;gap:8px;align-items:center;font-family:var(--label);font-weight:700;color:#fff;font-size:14px}
+#ui button{width:40px;height:40px;border-radius:50%;background:rgba(19,52,90,.85);color:#fff;font-size:18px;display:grid;place-items:center;transition:background .2s}
+#ui button:hover{background:var(--orange)}
+#count{min-width:58px;text-align:center;background:rgba(19,52,90,.85);border-radius:20px;padding:10px 12px}
+#hint{position:fixed;left:22px;bottom:22px;z-index:5;font:600 13px var(--label);color:rgba(255,255,255,.75);transition:opacity 1s}
+.btn{font:800 18px var(--label);text-transform:uppercase;border:3px solid var(--navy);padding:9px 16px;background:transparent;color:var(--navy);transition:all .2s;letter-spacing:.3px}
+.btn:hover,.btn.on{background:var(--navy);color:#fff}
+.btn.o{border-color:var(--orange);color:var(--orange)} .btn.o:hover,.btn.o.on{background:var(--orange);color:#fff}
+.hintx{color:var(--orange);font:700 17px var(--label);text-transform:none}
+
+/* ================= S1 title ================= */
+#s1 .top{top:58px;font:800 28px var(--label);text-transform:uppercase}
+#s1 .title{left:-14px;top:330px;font-family:var(--wide);font-size:236px;letter-spacing:-6px;line-height:1}
+#s1 .title span{display:inline-block}
+.active#s1 .title span{animation:up .9s var(--ease) both}
+#s1 .authors{left:4px;top:578px;font:700 30px var(--body);letter-spacing:-.8px}
+#s1 .tag{left:4px;top:640px;font:800 33px var(--label);text-transform:uppercase}
+#s1 .foot{left:4px;bottom:72px;font:400 22px Arial,sans-serif}
+#s1 svg.curves{position:absolute;right:108px;top:150px;width:820px;height:600px}
+#s1 canvas{position:absolute;inset:0;pointer-events:none}
+
+/* ================= S2 timeline ================= */
+#s2 .step{top:385px;width:450px}
+#s2 .dot{width:30px;height:30px;border-radius:50%;background:var(--navy);margin-bottom:22px}
+#s2 .step.alert .dot{background:var(--orange)}
+.active#s2 .step.alert .dot{animation:pop .6s var(--ease) both 1.9s,pulse 1.6s ease-out infinite 2.5s}
+#s2 .step .label{font-size:25px;margin-bottom:10px}
+#s2 .step.alert .label{color:var(--orange)}
+#s2 .bul{left:56px;top:660px}
+#s2 .bul li{font:400 35px var(--body);letter-spacing:-.6px;margin:14px 0}
+
+/* ================= S3 flow ================= */
+#s3 .box{top:330px;width:338px;height:220px;border:4px solid var(--navy);display:grid;place-items:center;text-align:center;
+  font:700 31px Arial,sans-serif;background:var(--bg);z-index:2;transition:background .25s,color .25s}
+#s3 .box.flash{background:var(--navy);color:#fff}
+#s3 .arrow{height:13px;top:434px;z-index:1}
+#s3 .arrow::after{content:"";position:absolute;right:-26px;top:-12px;border-left:30px solid currentColor;border-top:18px solid transparent;border-bottom:18px solid transparent}
+#s3 .pt{position:absolute;top:429px;width:22px;height:22px;border-radius:50%;z-index:3;pointer-events:none}
+#s3 .dial{top:470px;width:56px;height:56px;border:4px solid var(--navy);border-radius:50%;z-index:3;background:var(--bg);transition:transform .2s}
+#s3 .dial:hover{transform:scale(1.12)}
+#s3 .dial i{position:absolute;left:22px;top:8px;width:4px;height:20px;background:var(--navy);transform-origin:2px 18px;transform:rotate(45deg)}
+.active#s3 .dial i{animation:needle 2.4s ease-in-out infinite alternate}
+@keyframes needle{from{transform:rotate(-60deg)}to{transform:rotate(60deg)}}
+#s3 .dlab{top:536px;font:400 22px var(--body);letter-spacing:-.4px;white-space:nowrap}
+
+/* ================= S4 architecture ================= */
+#s4 .sub{left:0;top:212px;font:400 28px var(--body);letter-spacing:-.5px}
+#s4 .in{left:0;width:320px;height:90px;border:3px solid var(--navy);padding:0 18px;display:flex;align-items:center;font:700 24px var(--body);text-transform:uppercase;letter-spacing:-.4px;background:var(--bg);line-height:1.1}
+#s4 .in.dim{border-color:var(--grey);color:#888}
+#s4 .bus{left:392px;top:320px;width:26px;height:560px;background:var(--navy)}
+#s4 .conn{left:324px;width:62px;border-top:3px solid var(--navy)}
+#s4 .conn.dim{border-color:var(--grey)}
+#s4 .core{left:493px;top:330px;width:498px;height:540px;border:3px solid var(--navy);padding:30px 30px}
+#s4 .core .st{font:800 26px var(--label);margin:0 0 26px -10px;padding:4px 10px;transition:background .3s,color .3s;width:max-content}
+#s4 .core .st.hot{background:var(--navy);color:#fff}
+#s4 .core .warn{font:800 20px var(--label);text-transform:uppercase;margin-top:34px;line-height:1.4}
+#s4 .steps{left:1096px;top:335px;width:610px}
+#s4 .steps li{list-style:none;font:400 27px var(--body);letter-spacing:-.5px;padding:7px 10px;border-left:5px solid transparent;transition:all .3s}
+#s4 .steps li.hot{border-left-color:var(--orange);background:#fff;font-weight:700}
+#s4 .gate{left:320px;top:892px;width:180px;text-align:center;font:700 19px Arial,sans-serif}
+#s4 .flowdot{position:absolute;width:12px;height:12px;border-radius:50%;background:var(--orange);opacity:0}
+
+/* ================= S5 seal ================= */
+#s5 .sb{top:345px;width:253px;height:200px;border:3px solid var(--navy);padding:18px 18px;background:var(--bg);transition:background .3s,color .3s}
+#s5 .sb b{display:block;font:700 26px Arial,sans-serif;margin-bottom:22px}
+#s5 .sb span{font:400 23px var(--body);letter-spacing:-.4px}
+#s5 .sb.hot{background:var(--red);border-color:var(--red);color:#fff}
+#s5 .ar{top:420px;font:400 32px Arial;transition:color .3s}
+#s5 .det .x{display:block;font:700 36px var(--body);letter-spacing:-.8px;color:var(--orange);margin:14px 0;text-align:left;transition:transform .2s}
+#s5 .det .x:hover{transform:translateX(8px)}
+#s5 .det .x.on{text-decoration:line-through}
+#s5 .tree{left:0;width:1704px;top:585px;font:400 19px ui-monospace,Consolas,monospace}
+#s5 .rows{display:flex;gap:12px}
+#s5 .row{flex:1;border:2px solid var(--navy3);padding:8px 10px;background:#fff;transition:all .3s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#s5 .row.bad{border-color:var(--orange);background:#fff3ea}
+#s5 .row.gone{opacity:.25;text-decoration:line-through}
+#s5 .root{margin-top:14px;display:flex;align-items:center;gap:16px;font-size:21px}
+#s5 .verdict{font:800 18px var(--label);padding:6px 12px;color:#fff;background:var(--green);transition:background .3s}
+#s5 .verdict.bad{background:var(--red)}
+
+/* ================= S6 fingerprint ================= */
+#s6 .col{top:345px;width:540px}
+#s6 .col .label{font-size:23px;margin-bottom:18px}
+#s6 ol{padding-left:30px} #s6 ol li{font:400 27px var(--body);letter-spacing:-.5px;margin:6px 0}
+#s6 .radar{left:1220px;top:600px;width:420px;height:420px}
+#s6 .rbtn{left:1170px;top:575px;display:flex;gap:10px;z-index:2}
+#s6 .rbtn .btn{font-size:14px;padding:6px 10px}
+
+/* ================= S7 replay ================= */
+#s7 .bar{height:30px;transform-origin:left center}
+#s7 .runs{left:1033px;top:520px;width:680px;height:150px}
+#s7 .run{position:absolute;bottom:34px;width:46px;border:2px solid var(--navy3);height:96px;background:#fff;transition:border-color .3s,background .3s}
+#s7 .run.seen{border-color:var(--navy)}
+#s7 .run.alarm{background:#fde6d8;border-color:var(--orange)}
+#s7 .run .ev{position:absolute;left:50%;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:var(--orange);opacity:.15;transition:opacity .3s}
+#s7 .run.seen .ev{opacity:1}
+#s7 .run .rn{position:absolute;bottom:-30px;width:100%;text-align:center;font:700 15px var(--label)}
+#s7 .flag{position:absolute;top:-8px;font:800 16px var(--label);color:var(--orange);white-space:nowrap;opacity:0;transition:opacity .3s}
+#s7 .flag.on{opacity:1}
+#s7 .days{left:-6px;top:505px;font-family:var(--head);font-weight:900;font-size:150px;letter-spacing:-4px;line-height:1}
+
+/* ================= S8 blackbox ================= */
+#s8 .live{top:96px;font:800 28px var(--label);color:var(--orange);display:flex;align-items:center;gap:14px}
+#s8 .live i{width:26px;height:26px;border-radius:50%;background:var(--orange)}
+.active#s8 .live i{animation:pulse 1.4s ease-out infinite}
+#s8 h2{top:322px;font-size:118px;line-height:.92}
+#s8 .sub{top:578px;font:400 35px var(--body);letter-spacing:-.8px}
+#s8 .led{position:absolute;top:795px;width:80px;height:80px;margin-left:-40px;border-radius:50%;transition:box-shadow .4s,filter .4s,transform .3s}
+#s8 .led.lit{box-shadow:0 0 0 10px rgba(255,255,255,.6),0 0 60px 18px currentColor;transform:scale(1.12)}
+#s8 .led.dim{filter:grayscale(1) opacity(.35)}
+#s8 .ln{position:absolute;top:835px;border-top:3px dashed var(--grey)}
+#s8 .ltxt{position:absolute;top:900px;width:420px;margin-left:-210px;text-align:center;font:700 26px Arial,sans-serif}
+#s8 .ring{position:absolute;inset:-14px;border-radius:50%;border:6px solid transparent;border-top-color:var(--orange);opacity:0}
+#s8 .ring.on{opacity:1;animation:spin .8s linear infinite}
+#s8 .ctrl{position:absolute;left:0;right:0;top:985px;display:flex;justify-content:center;gap:14px;align-items:center}
+#s8 .ctrl .btn{font-size:15px;padding:7px 12px}
+#s8 .log{position:absolute;right:108px;top:80px;width:600px;height:150px;overflow:hidden;font:400 15px ui-monospace,Consolas,monospace;color:var(--navy2);text-align:right}
+#s8 .log div{white-space:nowrap;animation:fade .4s both}
+
+/* ================= S9 ================= */
+.grid3 .cl{width:540px}
+.grid3 .cl .label{font-size:23px;margin-bottom:24px}
+
+/* ================= S10 stratify ================= */
+#s10 h2{top:126px;font-size:96px}
+#s10 .funnel{left:0;top:400px;width:680px}
+#s10 .fl{height:88px;margin-bottom:6px;display:grid;place-items:center;color:#fff;font:700 21px Arial,sans-serif;text-align:center;padding:0 90px}
+#s10 .surv{left:0;top:690px;width:680px;height:166px;background:var(--navy);color:#fff;padding:22px 34px;cursor:pointer;overflow:hidden}
+#s10 .surv b{font:700 58px Arial,sans-serif;display:block;line-height:1.05}
+#s10 .surv span{font:400 24px Arial,sans-serif}
+#s10 .demo{left:0;top:870px;width:680px}
+#s10 .demo .row{display:flex;align-items:center;gap:12px;margin:6px 0;font:700 20px var(--body)}
+#s10 .demo .row em{width:170px;font-style:normal}
+#s10 .demo .track{flex:1;height:20px;background:#fff;border:2px solid var(--navy3);position:relative}
+#s10 .demo .fill{position:absolute;left:0;top:0;bottom:0;background:var(--navy);transition:width .8s var(--ease)}
+#s10 .demo .fill.o{background:var(--orange)}
+#s10 .demo .pc{width:60px;text-align:right}
+#s10 .demo .say{font:800 17px var(--label);margin-top:6px;min-height:24px}
+#s10 .rg{width:208px;height:208px;left:825px}
+.active#s10 .rg{animation:breathe 3.2s ease-in-out infinite}
+#s10 .rt{left:1077px;width:620px}
+#s10 .rt .label{font-size:26px;margin-bottom:56px}
+#s10 .rt p{font:700 27px var(--body);letter-spacing:-.6px}
+#s10 .dn{left:927px;width:5px;height:50px}
+#s10 .dn::after{content:"";position:absolute;left:-9px;bottom:-10px;border-top:13px solid currentColor;border-left:11px solid transparent;border-right:11px solid transparent}
+
+/* ================= S11 dashboard ================= */
+#s11 h2{top:110px;font-size:68px}
+#s11 .sub{top:190px;font:800 24px var(--label)}
+#s11 .t{border:3px solid var(--navy);padding:20px 18px;background:var(--bg);transition:transform .25s,box-shadow .25s}
+#s11 .t:hover{transform:translateY(-6px);box-shadow:0 16px 30px rgba(19,52,90,.18);z-index:3}
+#s11 .t h4{font:700 21px Arial,sans-serif;text-transform:uppercase;margin-bottom:16px}
+#s11 .t ul{padding-left:28px}
+#s11 .t li{font:400 23px var(--body);letter-spacing:-.4px;margin:3px 0}
+#s11 .t.dark{background:var(--navy);color:#fff}
+#s11 .t.dark p{font:700 32px var(--body);letter-spacing:-.6px;margin-top:60px;line-height:1.15}
+#s11 .t.dark code{display:block;margin-top:28px;font:400 17px ui-monospace,Consolas,monospace;color:#ffcfae;min-height:80px}
+#s11 .t p.v{font:400 23px var(--body);letter-spacing:-.4px}
+
+/* ================= S12 roadmap ================= */
+#s12 h2{top:118px}
+#s12 .rm{top:290px;width:381px;height:249px;border:3px solid var(--navy);padding:24px}
+#s12 .rm .label{font-size:23px;margin-bottom:28px}
+#s12 .rm p{font:400 24px var(--body);letter-spacing:-.5px}
+#s12 .rm.dark{background:var(--navy);color:#fff}
+#s12 .rm.pale{background:var(--pale)}
+#s12 .rm.later{border:0;color:#777}
+#s12 .rm.later svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.active#s12 .rm.later rect{animation:ants 1.2s linear infinite}
+@keyframes ants{to{stroke-dashoffset:-28}}
+#s12 .dia{top:400px;width:30px;height:30px;background:var(--navy);transform:rotate(45deg)}
+#s12 .bb{top:584px;width:829px;height:140px;background:var(--navy);color:#fff;font:700 54px Arial,sans-serif;display:flex;align-items:center;padding-left:32px}
+
+/* ================= S13 refs ================= */
+#s13 h2{top:190px}
+#s13 .ref{top:445px;width:540px;font:700 29px var(--body);letter-spacing:-.6px}
+#s13 .ref small{display:block;font:400 22px var(--body);margin-top:16px;color:var(--navy2);letter-spacing:-.3px}
+#s13 .tr{left:0;width:1704px;top:955px;text-align:center;font:700 30px var(--body);letter-spacing:-.6px}
+
+/* ================= S14 thanks ================= */
+#s14 .zt{right:0;top:106px;text-align:right;font:800 20px var(--label);line-height:1.5}
+#s14 .zt code{font:700 18px ui-monospace,Consolas,monospace}
+#s14 .q{left:0;top:340px;font:700 108px Arial,sans-serif;line-height:1.02;letter-spacing:-1px}
+#s14 .q span{display:inline-block}
+#s14 .hr{left:0;width:1704px;top:758px;border-top:5px solid var(--navy)}
+#s14 .ty{left:-12px;top:822px;font-family:var(--wide);font-size:162px;letter-spacing:-4px;line-height:1}
+#s14 .names{right:0;top:928px;font:400 28px var(--body);letter-spacing:-.5px}
+
+/* ---------- print / PDF: one slide per page, final state, no chrome ---------- */
+@page{size:1920px 1080px;margin:0}
+body.print, body.print #viewport{overflow:visible;position:static;display:block;background:var(--bg);height:auto}
+body.print #deck{transform:none!important;width:1920px;height:auto}
+body.print .slide{position:relative;opacity:1;visibility:visible;width:1920px;height:1080px;break-after:page}
+body.print *, body.print *::before, body.print *::after{animation:none!important;transition:none!important}
+body.print #ui, body.print #progress, body.print #hint, body.print .noprint{display:none!important}
+@media print{ #ui,#progress,#hint,.noprint{display:none!important} }
+@media (prefers-reduced-motion:reduce){ *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important} }
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<div id="viewport"><div id="deck">
+
+<!-- ============================== 1 ============================== -->
+<section class="slide" id="s1">
+  <canvas id="specks" width="1920" height="1080"></canvas>
+  <svg class="curves a-fade" viewBox="0 0 820 600" style="animation-delay:.6s" aria-hidden="true">
+    <g fill="none" stroke-width="5" stroke-linecap="round">
+      <path class="a-draw" style="--len:1100;animation-delay:.8s" stroke="#13345a" opacity=".16" d="M0,560 C200,560 250,558 320,520 S400,110 490,88 S730,74 820,74"/>
+      <path class="a-draw" style="--len:1100;animation-delay:1.1s" stroke="#13345a" opacity=".11" d="M0,566 C250,566 340,563 430,526 S510,140 600,118 S770,104 820,104"/>
+      <path class="a-draw" style="--len:1100;animation-delay:1.4s" stroke="#db6421" opacity=".5" d="M0,572 C400,572 520,570 600,548 S680,400 740,382 S800,376 820,376"/>
+    </g>
+    <line x1="0" x2="820" y1="450" y2="450" stroke="#13345a" stroke-dasharray="8 8" stroke-width="2" opacity=".25"/>
+    <text x="816" y="440" text-anchor="end" font-family="Open Sans" font-weight="800" font-size="17" fill="#13345a" opacity=".35">DETECTION THRESHOLD</text>
+    <text x="816" y="362" text-anchor="end" font-family="Open Sans" font-weight="800" font-size="17" fill="#db6421" opacity=".8">LATE Ct: PATIENT OR BENCH?</text>
+  </svg>
+  <div class="pad">
+    <div class="top a-fade" style="left:-26px">BIOCRYPT 1.0 · PROJECT ZERO: THE STERILE LIE</div>
+    <div class="top a-fade" style="right:-26px">INSAT · TUNIS</div>
+    <div class="title" aria-label="ALETHEIA"></div>
+    <div class="authors a-up" style="animation-delay:1.1s">Mohamed Amine Aissaoui · Mayssam Hergli · Youssef El Mhamdi</div>
+    <div class="tag a-up" style="animation-delay:1.3s">A lie detector for lab results: real infection, contamination, or can’t tell</div>
+    <div class="foot a-fade" style="animation-delay:1.6s">Simulated data · not clinical</div>
+  </div>
+</section>
+
+<!-- ============================== 2 ============================== -->
+<section class="slide" id="s2">
+  <div class="pad">
+    <h2 class="a-up">Brain fluid should be sterile</h2>
+    <div class="dash-h a-growx" style="left:14px;width:1690px;top:400px;animation-delay:.3s"></div>
+    <div class="step a-up" style="left:0;animation-delay:.5s"><div class="dot"></div><div class="label">01 12 runs, 3 weeks</div><div class="txt" style="font-size:24px">12 wells a plate: 10 patients, 1 negative, 1 positive control</div></div>
+    <div class="step a-up" style="left:480px;animation-delay:.9s"><div class="dot"></div><div class="label">02 10 surprise positives</div><div class="txt" style="font-size:24px">Unexpected bacteria in cerebrospinal fluid (CSF)</div></div>
+    <div class="step a-up" style="left:960px;animation-delay:1.3s"><div class="dot"></div><div class="label">03 6 departments</div><div class="txt" style="font-size:24px">Alarms spread across unrelated wards</div></div>
+    <div class="step alert a-up" style="left:1440px;width:330px;animation-delay:1.7s"><div class="dot"></div><div class="label">04 Contact tracing<br>» one meningococcus</div></div>
+    <div class="dash-h a-growx" style="left:0;width:1704px;top:575px;animation-delay:.4s"></div>
+    <ul class="bul">
+      <li class="a-left" style="animation-delay:2.2s">Three patients with the same family name had a meningococcus on different dates.</li>
+      <li class="a-left" style="animation-delay:2.5s">Family outbreak, or the bench? 118 tests need a verdict, with proof.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============================== 3 ============================== -->
+<section class="slide" id="s3">
+  <div class="pad">
+    <h2 class="a-up">One speck of DNA is enough</h2>
+    <div class="box a-left" style="left:0;animation-delay:.3s">PATIENT CSF</div>
+    <div class="arrow a-growx" style="left:338px;width:316px;background:var(--orange);color:var(--orange);animation-delay:.7s"></div>
+    <div class="note a-fade" style="left:400px;top:388px;font-style:italic;font-size:24px;color:var(--orange);animation-delay:1s">DNA: patient or bench?</div>
+    <button class="dial a-pop" id="dialP" title="DNA from the patient" style="left:372px;animation-delay:1.1s"><i></i></button>
+    <button class="dial a-pop" id="dialB" title="DNA from the bench" style="left:575px;animation-delay:1.25s"><i></i></button>
+    <div class="dlab a-fade" style="left:360px;animation-delay:1.4s">same light, two possible sources</div>
+    <div class="dlab noprint a-fade hintx" style="left:360px;top:566px;animation-delay:1.6s">click a dial ↑</div>
+    <div class="box a-pop" style="left:683px;animation-delay:1.2s">PCR<br>THERMOCYCLER</div>
+    <div class="arrow a-growx" style="left:1021px;width:316px;background:var(--navy);color:var(--navy);animation-delay:1.6s"></div>
+    <div class="note a-fade" style="left:1150px;top:388px;font-style:italic;font-size:24px;animation-delay:1.8s">alert</div>
+    <div class="box a-right" id="germ" style="left:1366px;animation-delay:1.9s">“GERM FOUND”</div>
+    <div id="s3pts" style="left:0;top:0"></div>
+    <div class="dash-h a-growx" style="left:0;width:1704px;top:755px;animation-delay:2s"></div>
+    <div class="stats" style="left:0;top:800px">
+      <div class="s a-up" style="left:0;animation-delay:2.2s"><div class="big">≤<span data-count="45">45</span></div><div class="label">Ct still counts as “detected”</div></div>
+      <div class="s a-up" style="left:580px;animation-delay:2.4s"><div class="big">~<span data-count="1000">1000</span>×</div><div class="label">less DNA for every 10 cycles of Ct</div></div>
+      <div class="s a-up" style="left:1160px;animation-delay:2.6s"><div class="big" data-count="118">118</div><div class="label">tests ALETHEIA must judge</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== 4 ============================== -->
+<section class="slide" id="s4">
+  <div class="pad">
+    <h2 class="a-up">How ALETHEIA fits together</h2>
+    <div class="sub a-fade" style="animation-delay:.3s">After the machine exports results, before they reach the doctor: 9 CSV files in, one sealed verdict per test out.</div>
+    <div class="in a-left" style="top:326px;animation-delay:.4s">Lab CSV files (×9)</div>
+    <div class="in a-left" style="top:438px;animation-delay:.5s">Run controls<br>(CP · CN · IC)</div>
+    <div class="in a-left" style="top:550px;animation-delay:.6s">CSF lab (cells, Gram,<br>culture)</div>
+    <div class="in dim a-left" style="top:662px;animation-delay:.7s">Dashboard</div>
+    <div class="in dim a-left" style="top:774px;animation-delay:.8s">Merkle seal</div>
+    <div class="conn a-growx" style="top:370px;animation-delay:.9s"></div>
+    <div class="conn a-growx" style="top:482px;animation-delay:.95s"></div>
+    <div class="conn a-growx" style="top:594px;animation-delay:1s"></div>
+    <div class="conn dim a-growx" style="top:706px;animation-delay:1.05s"></div>
+    <div class="conn dim a-growx" style="top:818px;animation-delay:1.1s"></div>
+    <div class="bus a-growy" style="animation-delay:.6s"></div>
+    <div class="conn a-growx" style="left:418px;top:598px;width:70px;animation-delay:1.2s"></div>
+    <div id="s4dots" style="left:0;top:0"></div>
+    <div class="gate a-fade" style="animation-delay:1.3s">Schema gate · one big table</div>
+    <div class="core a-pop" style="animation-delay:1s">
+      <div class="label" style="font-size:26px;margin-bottom:30px">ALETHEIA core</div>
+      <div class="st" data-i="0">1 &nbsp;OBSERVE</div>
+      <div class="st" data-i="1">2 &nbsp;UNDERSTAND</div>
+      <div class="st" data-i="2">3 &nbsp;EXPLAIN</div>
+      <div class="st" data-i="3">4 &nbsp;STRATIFY</div>
+      <div class="st" data-i="4">5 &nbsp;DECIDE &amp; VERIFY</div>
+      <div class="warn">It warns; the technician decides. A justified inconclusive beats a confident wrong answer.</div>
+    </div>
+    <ol class="steps">
+      <li class="a-right" data-i="0" style="animation-delay:1.4s">1. load.py checks columns, types and joins</li>
+      <li class="a-right" data-i="1" style="animation-delay:1.55s">2. qc.py rebuilds each run’s status from CP / CN</li>
+      <li class="a-right" data-i="2" style="animation-delay:1.7s">3. IC later than median + k×MAD → reduced sensitivity</li>
+      <li class="a-right" data-i="3" style="animation-delay:1.85s">4. rules.py scores the clues → verdict + confidence</li>
+      <li class="a-right" data-i="4" style="animation-delay:2s">5. stats.py and replay.py stratify and replay in time</li>
+    </ol>
+  </div>
+</section>
+
+<!-- ============================== 5 ============================== -->
+<section class="slide" id="s5">
+  <div class="pad">
+    <h2 class="a-up">Seal the evidence, so nobody can<br>rewrite it</h2>
+    <div class="sb a-up" data-i="0" style="left:0;animation-delay:.3s"><b>INPUT FILES</b><span>SHA-256 of every CSV</span></div>
+    <div class="ar" data-i="0" style="left:260px">→</div>
+    <div class="sb a-up" data-i="1" style="left:295px;animation-delay:.5s"><b>VERDICTS</b><span>118 rows, each one hashed</span></div>
+    <div class="ar" data-i="1" style="left:555px">→</div>
+    <div class="sb a-up" data-i="2" style="left:591px;animation-delay:.7s"><b>MERKLE ROOT</b><span>one fingerprint on the report</span></div>
+    <div class="ar" data-i="2" style="left:851px">→</div>
+    <div class="sb a-up" data-i="3" style="left:886px;animation-delay:.9s"><b>ANYONE</b><span>can recompute and check it</span></div>
+    <div class="dash-v a-growy" style="left:1192px;top:340px;height:210px;animation-delay:1s"></div>
+    <div class="det" style="left:1242px;top:343px">
+      <div class="label a-fade" style="font-size:24px;animation-delay:1.1s">Detected <span class="noprint hintx">· click to tamper</span></div>
+      <button class="x a-right" data-t="ct" style="animation-delay:1.2s">✕ edited Ct</button>
+      <button class="x a-right" data-t="del" style="animation-delay:1.35s">✕ deleted row</button>
+      <button class="x a-right" data-t="verdict" style="animation-delay:1.5s">✕ rewritten verdict</button>
+    </div>
+    <div class="tree a-up" style="animation-delay:1.6s">
+      <div class="rows" id="mrows"></div>
+      <div class="root"><span>Merkle root of these rows:</span><b id="mroot">…</b><span class="verdict" id="mverdict">✓ MATCHES THE SEAL</span>
+        <button class="btn noprint" id="mreset" style="font-size:13px;padding:4px 10px;margin-left:auto">reset</button></div>
+    </div>
+    <div class="dash-h a-growx" style="left:0;width:1704px;top:755px;animation-delay:1.8s"></div>
+    <div class="stats" style="left:0;top:800px">
+      <div class="s a-up" style="left:0;animation-delay:2s"><div class="big" data-count="118">118</div><div class="label">verdicts sealed</div></div>
+      <div class="s a-up" style="left:580px;animation-delay:2.15s"><div class="big" data-count="1">1</div><div class="label">Merkle root printed on the report</div></div>
+      <div class="s a-up" style="left:1160px;animation-delay:2.3s"><div class="big">≥ <span data-count="5">5</span></div><div class="label">AI claims verified in AI_LEDGER.md</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== 6 ============================== -->
+<section class="slide" id="s6">
+  <div class="pad">
+    <h2 class="a-up">Contamination fingerprint: four<br>clues, never one</h2>
+    <div class="dash-h a-growx" style="left:0;width:1704px;top:318px;animation-delay:.3s"></div>
+    <div class="col a-up" style="left:0;animation-delay:.5s"><div class="label">01 · Constant trace</div><div class="txt">Contamination is a steady tiny dose: late Ct, tightly clustered, blind to white cells.</div></div>
+    <div class="dash-v a-growy" style="left:559px;top:340px;height:520px;animation-delay:.6s"></div>
+    <div class="col a-up" style="left:589px;animation-delay:.7s"><div class="label">02 · Splash</div><div class="txt">A strong positive or the positive control nearby, carrying the same target?</div></div>
+    <div class="dash-v a-growy" style="left:1139px;top:340px;height:520px;animation-delay:.8s"></div>
+    <div class="col a-up" style="left:1170px;animation-delay:.9s"><div class="label">03 · Body and bench</div>
+      <ol><li>Body: cells, glucose, Gram, culture say sterile</li><li>Bench: surprises pile up on one hood</li><li>Antibiotics first: body clue cancelled</li></ol>
+      <div class="txt orange" style="font-weight:700;font-size:26px;margin-top:4px">All agree → PROBABLE_CONTAMINATION</div></div>
+    <div class="dash-h a-growx" style="left:0;width:1108px;top:640px;animation-delay:1s"></div>
+    <div class="a-up" style="left:0;top:686px;animation-delay:1.1s"><div class="big" style="font-size:84px">Ct 38–45</div><div class="note" style="margin-top:36px;font-size:22px">a trace (after decontam, Davis 2018)</div></div>
+    <div class="a-up" style="left:589px;top:686px;animation-delay:1.25s"><div class="big" style="font-size:84px">1.5 wells</div><div class="note" style="margin-top:36px;font-size:22px">leak distance (after SCRuB, Austin 2023)</div></div>
+    <div class="rbtn noprint a-fade" style="animation-delay:1.5s"><button class="btn on" data-shape="cont">Contamination</button><button class="btn" data-shape="real">Real infection</button></div>
+    <svg class="radar a-pop" viewBox="-210 -210 420 420" style="animation-delay:1.3s">
+      <g stroke="#13345a" stroke-opacity=".25" fill="none" stroke-width="2">
+        <polygon points="0,-150 150,0 0,150 -150,0"/><polygon points="0,-100 100,0 0,100 -100,0"/><polygon points="0,-50 50,0 0,50 -50,0"/>
+        <line x1="0" y1="-150" x2="0" y2="150"/><line x1="-150" y1="0" x2="150" y2="0"/>
+      </g>
+      <polygon id="radarShape" points="0,-138 120,0 0,135 -128,0" fill="rgba(219,100,33,.35)" stroke="#db6421" stroke-width="4"/>
+      <g font-family="Open Sans" font-weight="800" font-size="15" fill="#13345a" text-anchor="middle">
+        <text x="0" y="-164">TRACE</text><text x="180" y="5">SPLASH</text><text x="0" y="176">BODY</text><text x="-180" y="5">BENCH</text>
+      </g>
+      <text id="radarLab" x="0" y="202" text-anchor="middle" font-family="Roboto Condensed" font-size="18" fill="#13345a">contamination: high on every axis</text>
+    </svg>
+  </div>
+</section>
+
+<!-- ============================== 7 ============================== -->
+<section class="slide" id="s7">
+  <div class="pad">
+    <h2 class="a-up">What the replay shows</h2>
+    <div class="note a-fade" style="left:0;top:296px;color:#777;font-size:21px;animation-delay:.3s">Last surprise positive (a meningococcus, run 12): day 23</div>
+    <div class="bar a-growx" style="left:0;top:334px;width:900px;background:var(--grey);animation-delay:.4s"></div>
+    <div class="note a-fade" style="left:0;top:394px;font-weight:700;font-size:21px;animation-delay:.9s">ALETHEIA alarm on hood H2: run 5, day 9</div>
+    <div class="bar a-growx" style="left:0;top:432px;width:352px;background:var(--navy);animation-delay:1s"></div>
+    <div class="days"><span data-count="14">14</span> <span style="font-size:118px">days</span></div>
+    <div class="label a-fade" style="left:0;top:672px;font-size:20px;animation-delay:1.2s">of early warning (replay on simulated data)</div>
+    <div class="dash-v a-growy" style="left:990px;top:296px;height:420px;animation-delay:.5s"></div>
+    <div class="a-right" style="left:1033px;top:290px;width:670px;animation-delay:.8s">
+      <div class="txt" style="font-size:30px">We replay the 12 runs day by day, as if ALETHEIA had been live. Simulated data, not clinical: every figure here comes from replay.py.</div>
+    </div>
+    <div class="runs a-fade" id="runs" style="animation-delay:.6s"></div>
+    <button class="btn o noprint" id="replayBtn" style="left:1590px;top:490px;font-size:13px;padding:5px 10px">▶ replay</button>
+    <div class="dash-h a-growx" style="left:0;width:1704px;top:750px;animation-delay:1.2s"></div>
+    <div class="stats" style="left:0;top:780px">
+      <div class="s a-up" style="left:0;animation-delay:1.4s"><div class="big" style="font-size:66px" data-count="118">118</div><div class="label" style="font-size:20px">tests judged, each with evidence</div></div>
+      <div class="s a-up" style="left:580px;animation-delay:1.55s"><div class="big" style="font-size:66px" data-count="7">7</div><div class="label" style="font-size:20px">probable contaminations</div></div>
+      <div class="s a-up" style="left:1160px;animation-delay:1.7s"><div class="big" style="font-size:66px" data-count="10">10</div><div class="label" style="font-size:20px">justified inconclusive</div></div>
+    </div>
+    <div class="dash-h a-growx" style="left:0;width:1704px;top:928px;animation-delay:1.3s"></div>
+    <div class="note a-fade" style="left:0;top:948px;width:1704px;font-size:20px;color:var(--navy2);animation-delay:1.9s">Past data only: after run 5, 4 of 19 tests on hood H2 were surprises, none elsewhere (one-sided Fisher p = 0.02). In 200 shuffled histories, an alarm this early and this strong came up 4% of the time. An alarm says “go and look”, not “proof”.</div>
+  </div>
+</section>
+
+<!-- ============================== 8 ============================== -->
+<section class="slide" id="s8">
+  <div class="pad">
+    <div class="live a-fade"><i></i>LIVE · BONUS: THE BLACKBOX</div>
+    <h2 class="a-up" style="animation-delay:.2s">Would one of you help us<br>quarantine a hood?</h2>
+    <div class="sub a-fade" style="animation-delay:.6s">ALETHEIA flags the hood: red LED. Only a measured UV run and a clean negative control turn it green.</div>
+  </div>
+  <div class="ln a-growx" style="left:440px;width:1040px;animation-delay:.8s"></div>
+  <div class="led a-pop" id="ledR" style="left:400px;background:var(--red);color:var(--red);animation-delay:.9s"></div>
+  <div class="led a-pop" id="ledO" style="left:960px;background:var(--orange);color:var(--orange);animation-delay:1.1s"><div class="ring" id="uvRing"></div></div>
+  <div class="led a-pop" id="ledG" style="left:1520px;background:var(--green);color:var(--green);animation-delay:1.3s"></div>
+  <div class="ltxt" style="left:400px;color:var(--red)">QUARANTINED</div>
+  <div class="ltxt" style="left:960px">UV RUN MEASURED</div>
+  <div class="ltxt" style="left:1520px;color:var(--green)">CLEAN CN → GREEN</div>
+  <div class="ctrl noprint a-fade" style="animation-delay:1.5s">
+    <span class="hintx">No board on stage? Simulate it:</span>
+    <button class="btn" id="bbQ">1 · ALETHEIA: quarantine</button>
+    <button class="btn" id="bbUV">2 · UV run, sash closed</button>
+    <button class="btn" id="bbCN">3 · next CN is clean</button>
+  </div>
+  <div class="log noprint" id="bbLog"></div>
+</section>
+
+<!-- ============================== 9 ============================== -->
+<section class="slide grid3" id="s9">
+  <div class="pad">
+    <h2 class="a-up">Why a lab would care</h2>
+    <div class="dash-h a-growx" style="left:0;width:1704px;top:318px;animation-delay:.3s"></div>
+    <div class="cl a-up" style="left:0;top:345px;animation-delay:.5s"><div class="label">01 · Patients</div><div class="txt">Fewer false meningitis alarms, needless treatments and contact tracings.</div></div>
+    <div class="dash-v a-growy" style="left:559px;top:340px;height:520px;animation-delay:.6s"></div>
+    <div class="cl a-up" style="left:589px;top:345px;animation-delay:.7s"><div class="label">02 · Proof</div><div class="txt">Every verdict names its files and columns, sealed by one root.</div></div>
+    <div class="dash-v a-growy" style="left:1139px;top:340px;height:520px;animation-delay:.8s"></div>
+    <div class="cl a-up" style="left:1170px;top:345px;animation-delay:.9s"><div class="label">03 · Honesty</div><div class="txt">“Can’t tell” is an answer. Antibiotics never become “contamination”.</div></div>
+    <div class="dash-h a-growx" style="left:0;width:1704px;top:640px;animation-delay:1s"></div>
+    <div class="cl a-up" style="left:0;top:680px;animation-delay:1.2s"><div class="big" data-count="10">10</div><div class="note" style="margin-top:34px;font-size:22px">surprise positives, each judged with proof</div></div>
+    <div class="cl a-up" style="left:589px;top:680px;animation-delay:1.35s"><div class="big" data-count="118">118</div><div class="note" style="margin-top:34px;font-size:22px">verdicts with an evidence chain</div></div>
+    <div class="cl a-up" style="left:1170px;top:680px;animation-delay:1.5s"><div class="big">0</div><div class="note" style="margin-top:34px;font-size:22px">hard-coded IDs, hoods, batches or targets</div></div>
+  </div>
+</section>
+
+<!-- ============================== 10 ============================== -->
+<section class="slide" id="s10">
+  <svg width="0" height="0" style="position:absolute"><defs><g id="ringset" fill="none" stroke-width="4">
+    <circle cx="80" cy="80" r="76"/><circle cx="80" cy="80" r="64"/><circle cx="80" cy="80" r="52"/><circle cx="80" cy="80" r="40"/>
+    <circle cx="80" cy="80" r="28"/><circle cx="80" cy="80" r="16"/><circle cx="80" cy="80" r="6"/></g></defs></svg>
+  <div class="pad">
+    <h2 class="a-up">Guilty, or just<br>nearby?</h2>
+    <div class="funnel">
+      <div class="fl a-growy" style="background:var(--grey);clip-path:polygon(0 0,100% 0,90% 100%,10% 100%);animation-delay:.3s">8 suspect factors across 118 tests</div>
+      <div class="fl a-growy" style="background:var(--navy2);clip-path:polygon(6% 0,94% 0,87% 100%,13% 100%);animation-delay:.6s">“Operator A looks guilty” … but A always used hood 2</div>
+      <div class="fl a-growy" style="background:var(--navy);clip-path:polygon(12% 0,88% 0,84% 100%,16% 100%);animation-delay:.9s">Inside hood 2 only: does A still stand out?</div>
+    </div>
+    <div class="surv a-up" id="surv" style="animation-delay:1.2s"><b>Survives?</b><span>Only then do we write “cause”<span class="noprint" style="color:#ffcfae"> · click to stratify</span></span></div>
+    <div class="demo noprint a-fade" style="animation-delay:1.4s">
+      <div class="row"><em>Operator A</em><div class="track"><div class="fill o" style="width:30%"></div></div><div class="pc">30%</div></div>
+      <div class="row"><em id="dB">Everyone else</em><div class="track"><div class="fill" id="fB" style="width:5%"></div></div><div class="pc" id="pB">5%</div></div>
+      <div class="say" id="say">Pooled: A looks 6× worse.</div>
+    </div>
+    <svg class="rg a-pop" style="top:132px;animation-delay:.4s" viewBox="0 0 160 160"><use href="#ringset" stroke="#13345a"/></svg>
+    <div class="dn a-growy" style="top:356px;background:var(--navy);color:var(--navy);animation-delay:.7s"></div>
+    <svg class="rg a-pop" style="top:432px;animation-delay:.8s" viewBox="0 0 160 160"><use href="#ringset" stroke="#5a7697"/></svg>
+    <div class="dn a-growy" style="top:656px;background:#5a7697;color:#5a7697;animation-delay:1.1s"></div>
+    <svg class="rg a-pop" style="top:733px;animation-delay:1.2s" viewBox="0 0 160 160"><use href="#ringset" stroke="#a9b8c8"/></svg>
+    <div class="rt a-right" style="top:140px;animation-delay:.5s"><div class="label">01 · Raw rates</div><p>Alarm rate per hood, operator, cycler, kit lot, extraction lot, well, ward and date</p></div>
+    <div class="rt a-right" style="top:440px;animation-delay:.9s"><div class="label">02 · Cross-check</div><p>Each suspect re-checked inside every other factor (Fisher tests, small-n caveats)</p></div>
+    <div class="rt a-right" style="top:741px;animation-delay:1.3s"><div class="label">03 · Verdict</div><p>“Cause” only if it survives. Otherwise: “association”.</p></div>
+    <div class="note a-fade" style="left:0;top:1012px;font-size:17px;animation-delay:1.5s">Illustrative example · simulated data, not clinical</div>
+  </div>
+</section>
+
+<!-- ============================== 11 ============================== -->
+<section class="slide" id="s11">
+  <div class="pad">
+    <h2 class="a-up">The dashboard (Streamlit)</h2>
+    <div class="sub a-fade" style="animation-delay:.2s">UPLOAD THE CSVS, FILTER THE VERDICTS, CLICK ANY TEST TO SEE WHY. IT WARNS; THE TECHNICIAN DECIDES.</div>
+    <div class="t a-up" style="left:0;top:262px;width:343px;height:460px;animation-delay:.3s"><h4>Verdict table</h4><ul><li>118 rows</li><li>filter by call, confidence, run, ward</li><li>export the HTML / PDF report</li></ul></div>
+    <div class="t a-up" style="left:340px;top:262px;width:343px;height:233px;animation-delay:.4s"><h4>Plate digital twin</h4><ul><li>12 wells per run</li><li>coloured by hood</li><li>alarms sized by Ct</li></ul></div>
+    <div class="t a-up" style="left:340px;top:492px;width:343px;height:230px;animation-delay:.5s"><h4>Suspect chart</h4><ul><li>alarm rate per factor</li><li>before and after the cross-check</li></ul></div>
+    <div class="t dark a-pop" style="left:680px;top:262px;width:344px;height:460px;animation-delay:.7s"><h4>Evidence chain</h4><p>Click a test: see every file and column behind its verdict, and why.</p><code id="evtype">P-04_tests · setup_hood; P-05_ct_results · ct; P-07_csf_lab · wbc, gram, culture</code></div>
+    <div class="t a-up" style="left:1021px;top:262px;width:343px;height:233px;animation-delay:.8s"><h4>Fingerprint radar</h4><ul><li>four axes per test</li><li>real and contaminated draw different shapes</li></ul></div>
+    <div class="t a-up" style="left:1021px;top:492px;width:343px;height:230px;animation-delay:.9s"><h4>Replay timeline</h4><ul><li>the alarm, run by run</li><li>before the contact tracing</li></ul></div>
+    <div class="t a-up" style="left:1361px;top:262px;width:343px;height:460px;animation-delay:1s"><h4>verdicts.csv</h4><ul><li>test_id</li><li>technical_validity</li><li>final_call</li><li>confidence 0–1</li><li>evidence</li><li>justification</li></ul></div>
+    <div class="t a-up" style="left:0;top:719px;width:854px;height:180px;animation-delay:1.1s"><h4>Technical validity</h4><p class="v">VALID · REDUCED_SENSITIVITY · NOT_VALIDATABLE · RUN_INVALID</p></div>
+    <div class="t a-up" style="left:851px;top:719px;width:853px;height:180px;animation-delay:1.2s"><h4>Final call</h4><p class="v">CONFIRMED_POSITIVE · NEGATIVE_RELIABLE · NEGATIVE_LIMITED · PROBABLE_CONTAMINATION · INCONCLUSIVE</p></div>
+  </div>
+</section>
+
+<!-- ============================== 12 ============================== -->
+<section class="slide" id="s12">
+  <div class="pad">
+    <h2 class="a-up">Closing the family case, and<br>next</h2>
+    <div class="rm dark a-left" style="left:0;animation-delay:.3s"><div class="label">Tonight</div><p>Engine, fingerprint, replay, Merkle seal and dashboard, on simulated data</p></div>
+    <div class="dia a-pop" style="left:396px;animation-delay:.6s"></div>
+    <div class="rm a-left" style="left:440px;animation-delay:.7s"><div class="label">Next: sequencing</div><p>Genogroup PCR, then culture-free WGS from the CSF · cgMLST and porA / fetA on PubMLST · sequence the CP strain too</p></div>
+    <div class="dia a-pop" style="left:837px;animation-delay:1s"></div>
+    <div class="rm pale a-left" style="left:881px;animation-delay:1.1s"><div class="label">Pilot</div><p>Shadow mode in one lab: ALETHEIA warns, the technician decides</p></div>
+    <div class="dia a-pop" style="left:1277px;animation-delay:1.4s"></div>
+    <div class="rm later a-left" style="left:1321px;animation-delay:1.5s"><svg><rect x="0" y="0" width="100%" height="100%" fill="none" stroke="#13345a" stroke-width="3" stroke-dasharray="16 12"/></svg><div class="label">Later</div><p>BlackBox on every hood: signed UV and sash events, anchored on Hedera</p></div>
+    <div class="bb a-up" style="left:0;animation-delay:1.8s">Species ≠ strain</div>
+    <div class="bb a-up" style="left:875px;animation-delay:2s">CP match = lab, not family</div>
+  </div>
+</section>
+
+<!-- ============================== 13 ============================== -->
+<section class="slide" id="s13">
+  <div class="pad">
+    <h2 class="a-up">Built on published science</h2>
+    <div class="dash-h a-growx" style="left:0;width:1704px;top:417px;animation-delay:.3s"></div>
+    <div class="ref a-up" style="left:0;animation-delay:.5s">decontam · Davis et al., Microbiome 2018<small>Contaminant DNA is a constant dose, so it fades as real DNA rises → our constant-trace axis</small></div>
+    <div class="ref a-up" style="left:589px;animation-delay:.7s">SCRuB · Austin et al., Nat Biotechnol 2023<small>Well-to-well leakage within 1.5 wells → our splash axis</small></div>
+    <div class="ref a-up" style="left:1170px;animation-delay:.9s">Meningitis PCR panel false-positive studies (Zanella 2021, FilmArray ME reviews)<small>PCR positive while the body says sterile → our body axis</small></div>
+    <div class="tr a-fade" style="animation-delay:1.3s">Translated from microbiome science to everyday diagnostic PCR.</div>
+  </div>
+</section>
+
+<!-- ============================== 14 ============================== -->
+<section class="slide" id="s14">
+  <div class="pad">
+    <div class="zt a-fade">ZERO TRUST LAB<br>MERKLE ROOT (simulated data) · <code id="hash">a8a0954bfdc641a2eb922d57fc4cf0c1ad55a4b80dfbc25e8be3d9b0ff5536a1</code></div>
+    <div class="q"><span class="a-up" style="animation-delay:.2s">Never trust a Ct.</span><br><span class="a-up" style="animation-delay:.7s">Always verify.</span></div>
+    <div class="hr a-growx" style="animation-delay:1s"></div>
+    <div class="ty a-up" style="animation-delay:1.3s">THANK YOU</div>
+    <div class="names a-fade" style="animation-delay:1.7s">Mayssam Hergli · Youssef El Mhamdi</div>
+  </div>
+</section>
+
+</div></div>
+
+<div id="ui" class="noprint">
+  <button id="prev" aria-label="Previous slide">‹</button><div id="count">1 / 14</div><button id="next" aria-label="Next slide">›</button>
+  <button id="fs" aria-label="Fullscreen" title="Fullscreen (F)">⛶</button>
+</div>
+<div id="hint" class="noprint">← → or space to navigate · F fullscreen · orange hints are clickable</div>
+
+<script>
+(() => {
+const PRINT = /[?&]print\b/.test(location.search);
+if (PRINT) document.body.classList.add('print');
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const slides = $$('.slide'), N = slides.length;
+let cur = 0, timers = [];
+const later = (fn, ms) => timers.push(setTimeout(fn, ms));
+const every = (fn, ms) => timers.push(setInterval(fn, ms));
+const clearTimers = () => { timers.forEach(t => { clearTimeout(t); clearInterval(t); }); timers = []; };
+
+$('#s1 .title').innerHTML = [...'ALETHEIA'].map((c, i) => `<span style="animation-delay:${.15 + i * .07}s">${c}</span>`).join('');
+
+/* scale the 1920x1080 stage to the window */
+function fit() { if (!PRINT) $('#deck').style.transform = `scale(${Math.min(innerWidth / 1920, innerHeight / 1080)})`; }
+addEventListener('resize', fit); fit();
+
+/* count-up numbers (the HTML holds the final value, so print and no-JS show it) */
+function countUp(root) {
+  if (REDUCED) return;
+  $$('[data-count]', root).forEach(el => {
+    const end = +el.dataset.count, t0 = performance.now(), dur = 1400, delay = 900;
+    el.textContent = '0';
+    const tick = now => {
+      const k = Math.min(1, Math.max(0, (now - t0 - delay) / dur)), e = 1 - Math.pow(1 - k, 3);
+      el.textContent = Math.round(end * e);
+      if (k < 1 && slides[cur] === root) requestAnimationFrame(tick); else el.textContent = end;
+    };
+    requestAnimationFrame(tick);
+  });
+}
+
+/* navigation */
+const enter = {};
+function go(n, force) {
+  n = Math.max(0, Math.min(N - 1, n));
+  if (n === cur && !force) return;
+  clearTimers();
+  slides[cur].classList.remove('active');
+  cur = n;
+  void slides[cur].offsetWidth;                 // restart CSS animations
+  slides[cur].classList.add('active');
+  $('#count').textContent = `${cur + 1} / ${N}`;
+  $('#progress').style.width = `${(cur + 1) / N * 100}%`;
+  history.replaceState(null, '', '#' + (cur + 1));
+  countUp(slides[cur]);
+  (enter[slides[cur].id] || (() => {}))();
+}
+addEventListener('keydown', e => {
+  if (['ArrowRight', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); go(cur + 1); }
+  else if (['ArrowLeft', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); go(cur - 1); }
+  else if (e.key === 'Home') go(0); else if (e.key === 'End') go(N - 1);
+  else if (e.key.toLowerCase() === 'f') toggleFs();
+});
+$('#next').onclick = () => go(cur + 1); $('#prev').onclick = () => go(cur - 1);
+addEventListener('hashchange', () => { const h = parseInt(location.hash.slice(1)); if (!isNaN(h) && h - 1 !== cur) go(h - 1); });
+const toggleFs = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.();
+$('#fs').onclick = toggleFs;
+let tx = null;
+addEventListener('touchstart', e => tx = e.touches[0].clientX, { passive: true });
+addEventListener('touchend', e => { if (tx === null) return; const d = e.changedTouches[0].clientX - tx; if (Math.abs(d) > 50) go(cur + (d < 0 ? 1 : -1)); tx = null; });
+setTimeout(() => $('#hint').style.opacity = 0, 7000);
+
+/* S1: floating DNA specks */
+const cv = $('#specks'), cx = cv.getContext('2d');
+const specks = Array.from({ length: 70 }, () => ({ x: Math.random() * 1920, y: Math.random() * 1080, r: 1.5 + Math.random() * 3.5, vx: (Math.random() - .5) * .35, vy: -.15 - Math.random() * .35, o: .08 + Math.random() * .2 }));
+function drawSpecks() {
+  if (slides[cur].id === 's1') {
+    cx.clearRect(0, 0, 1920, 1080);
+    for (const p of specks) {
+      p.x += p.vx; p.y += p.vy; if (p.y < -10) { p.y = 1090; p.x = Math.random() * 1920; }
+      cx.beginPath(); cx.arc(p.x, p.y, p.r, 0, 7); cx.fillStyle = `rgba(19,52,90,${p.o})`; cx.fill();
+    }
+  }
+  requestAnimationFrame(drawSpecks);
+}
+if (!PRINT && !REDUCED) drawSpecks();
+
+/* S3: DNA from the patient or from the bench gives the same alert */
+function shoot(color) {
+  const host = $('#s3pts'), germ = $('#germ');
+  const p = document.createElement('div'); p.className = 'pt'; p.style.background = color;
+  host.appendChild(p);
+  p.animate([{ left: '330px', opacity: 0 }, { left: '370px', opacity: 1, offset: .08 }, { left: '850px', opacity: 1, offset: .5 }, { left: '1370px', opacity: 1 }], { duration: 1600, easing: 'ease-in' })
+   .onfinish = () => { p.remove(); germ.classList.add('flash'); setTimeout(() => germ.classList.remove('flash'), 260); };
+}
+$('#dialP').onclick = () => shoot('#13345a');
+$('#dialB').onclick = () => shoot('#db6421');
+enter.s3 = () => later(() => { let k = 0; every(() => shoot(k++ % 2 ? '#db6421' : '#13345a'), 1500); }, 2200);
+
+/* S4: the five steps light up in turn; data dots ride the bus into the core */
+const s4hl = i => $$('#s4 [data-i]').forEach(e => e.classList.toggle('hot', +e.dataset.i === i));
+$$('#s4 [data-i]').forEach(e => e.addEventListener('mouseenter', () => { clearTimers(); s4hl(+e.dataset.i); }));
+enter.s4 = () => {
+  let i = 0; later(() => { s4hl(0); every(() => s4hl(i = (i + 1) % 5), 1300); }, 2100);
+  const host = $('#s4dots');
+  every(() => {
+    const d = document.createElement('div'); d.className = 'flowdot'; host.appendChild(d);
+    const y0 = [370, 482, 594][Math.floor(Math.random() * 3)] - 6;
+    d.animate([{ left: '330px', top: y0 + 'px', opacity: 0 }, { left: '399px', top: y0 + 'px', opacity: 1, offset: .3 },
+               { left: '399px', top: '592px', opacity: 1, offset: .6 }, { left: '490px', top: '592px', opacity: 0 }], { duration: 1700 })
+     .onfinish = () => d.remove();
+  }, 450);
+};
+
+/* S5: a live Merkle root (SHA-256 in plain JS, works offline and from file://) */
+function sha256(ascii) {
+  const rr = (v, a) => (v >>> a) | (v << (32 - a)), maxWord = 2 ** 32; let result = '';
+  const words = [], bitLen = ascii.length * 8; let hash = [], k = [], pc = 0; const comp = {};
+  for (let c = 2; pc < 64; c++) { if (!comp[c]) { for (let i = 0; i < 313; i += c) comp[i] = c;
+    hash[pc] = (Math.pow(c, .5) * maxWord) | 0; k[pc++] = (Math.pow(c, 1 / 3) * maxWord) | 0; } }
+  hash = hash.slice(0, 8); ascii += '\x80'; while (ascii.length % 64 - 56) ascii += '\x00';
+  for (let i = 0; i < ascii.length; i++) words[i >> 2] |= ascii.charCodeAt(i) << ((3 - i) % 4) * 8;
+  words[words.length] = (bitLen / maxWord) | 0; words[words.length] = bitLen;
+  for (let j = 0; j < words.length;) { const w = words.slice(j, j += 16), old = hash; hash = hash.slice(0, 8);
+    for (let i = 0; i < 64; i++) { const w15 = w[i - 15], w2 = w[i - 2], a = hash[0], e = hash[4];
+      const t1 = hash[7] + (rr(e, 6) ^ rr(e, 11) ^ rr(e, 25)) + ((e & hash[5]) ^ (~e & hash[6])) + k[i] +
+        (w[i] = i < 16 ? w[i] : (w[i - 16] + (rr(w15, 7) ^ rr(w15, 18) ^ (w15 >>> 3)) + w[i - 7] + (rr(w2, 17) ^ rr(w2, 19) ^ (w2 >>> 10))) | 0);
+      const t2 = (rr(a, 2) ^ rr(a, 13) ^ rr(a, 22)) + ((a & hash[1]) ^ (a & hash[2]) ^ (hash[1] & hash[2]));
+      hash = [(t1 + t2) | 0].concat(hash); hash[4] = (hash[4] + t1) | 0; }
+    for (let i = 0; i < 8; i++) hash[i] = (hash[i] + old[i]) | 0; }
+  for (let i = 0; i < 8; i++) for (let j = 3; j + 1; j--) { const b = (hash[i] >> (j * 8)) & 255; result += (b < 16 ? 0 : '') + b.toString(16); }
+  return result;
+}
+// four real verdict rows from the simulated dataset (outputs/fake/verdicts_with_axes.csv)
+const ROWS0 = ['T012,SP,Ct 41.2,PROBABLE_CONTAMINATION', 'T050,NM,Ct 24.5,CONFIRMED_POSITIVE', 'T034,HI,Ct 35.2,INCONCLUSIVE', 'T113,NM,Ct 40.5,PROBABLE_CONTAMINATION'];
+let rows = [...ROWS0], gone = -1;
+const merkle = list => { let lv = list.map(sha256); while (lv.length > 1) { const n = []; for (let i = 0; i < lv.length; i += 2) n.push(sha256(lv[i] + (lv[i + 1] ?? lv[i]))); lv = n; } return lv[0]; };
+const SEALED = merkle(ROWS0);
+function renderMerkle() {
+  const root = merkle(rows.filter((_, i) => i !== gone)), ok = root === SEALED;
+  $('#mrows').innerHTML = rows.map((r, i) => `<div class="row ${i === gone ? 'gone' : r !== ROWS0[i] ? 'bad' : ''}">${r}</div>`).join('');
+  $('#mroot').textContent = root.slice(0, 16) + '…' + root.slice(-8);
+  $('#mverdict').textContent = ok ? '✓ MATCHES THE SEAL' : '✕ ROOT CHANGED: TAMPERING DETECTED';
+  $('#mverdict').classList.toggle('bad', !ok);
+  $$('#s5 .sb').forEach(b => b.classList.toggle('hot', !ok && +b.dataset.i === 2));
+}
+$$('#s5 .x').forEach(b => b.onclick = () => {
+  const t = b.dataset.t; b.classList.add('on');
+  if (t === 'ct') rows[0] = rows[0].replace('41.2', '31.2');
+  if (t === 'del') gone = 2;
+  if (t === 'verdict') rows[3] = rows[3].replace('PROBABLE_CONTAMINATION', 'CONFIRMED_POSITIVE');
+  renderMerkle();
+});
+$('#mreset').onclick = () => { rows = [...ROWS0]; gone = -1; $$('#s5 .x').forEach(b => b.classList.remove('on')); renderMerkle(); };
+renderMerkle();
+enter.s5 = () => { let i = 0; every(() => { $$('#s5 .ar').forEach(a => a.style.color = +a.dataset.i === i % 3 ? '#db6421' : ''); i++; }, 600); };
+
+/* S6: the radar morphs between a contamination and a real infection */
+const SHAPES = { cont: { p: [138, 120, 135, 128], f: 'rgba(219,100,33,.35)', s: '#db6421', t: 'contamination: high on every axis' },
+                 real: { p: [28, 18, 22, 35], f: 'rgba(19,52,90,.25)', s: '#13345a', t: 'real infection: low, the body agrees' } };
+let shapeNow = [...SHAPES.cont.p];
+function morph(key) {
+  const S = SHAPES[key], from = [...shapeNow], t0 = performance.now(), poly = $('#radarShape');
+  poly.setAttribute('fill', S.f); poly.setAttribute('stroke', S.s); $('#radarLab').textContent = S.t;
+  $$('#s6 .rbtn .btn').forEach(b => b.classList.toggle('on', b.dataset.shape === key));
+  const step = now => { const k = Math.min(1, (now - t0) / 700), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+    shapeNow = from.map((v, i) => v + (S.p[i] - v) * e);
+    const [a, b, c, d] = shapeNow; poly.setAttribute('points', `0,${-a} ${b},0 0,${c} ${-d},0`);
+    if (k < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}
+$$('#s6 .rbtn .btn').forEach(b => b.onclick = () => { clearTimers(); morph(b.dataset.shape); });
+enter.s6 = () => { morph('cont'); let k = 0; later(() => every(() => morph(k++ % 2 ? 'cont' : 'real'), 2600), 2200); };
+
+/* S7: replay the 12 runs; the alarm fires after run 5 */
+const EVENTS = { 2: 2, 4: 3, 6: 2, 12: 1 };      // surprise positives per run (simulated data, all on hood H2)
+$('#runs').innerHTML = Array.from({ length: 12 }, (_, i) =>
+  `<div class="run" style="left:${i * 56}px">${Array.from({ length: EVENTS[i + 1] || 0 }, (_, j) => `<i class="ev" style="bottom:${12 + j * 22}px"></i>`).join('')}<div class="rn">R${i + 1}</div></div>`
+).join('') + `<div class="flag" id="flag" style="left:${4 * 56 - 34}px">⚠ ALARM · H2</div>`;
+function replayRuns() {
+  clearTimers();
+  const rs = $$('#runs .run'); rs.forEach(r => r.classList.remove('seen', 'alarm')); $('#flag').classList.remove('on');
+  rs.forEach((r, i) => later(() => { r.classList.add('seen'); if (i === 4) { r.classList.add('alarm'); $('#flag').classList.add('on'); } }, 400 + i * 380));
+}
+$('#replayBtn').onclick = replayRuns;
+enter.s7 = () => later(replayRuns, 900);
+const showAllRuns = () => { $$('#runs .run').forEach((r, i) => { r.classList.add('seen'); if (i === 4) r.classList.add('alarm'); }); $('#flag').classList.add('on'); };
+if (PRINT || REDUCED) showAllRuns();
+
+/* S8: the BlackBox state machine (simulated, mirrors the firmware) */
+let seq = 40, bbState = 'ALL';
+const hex = n => Array.from({ length: n }, () => '0123456789abcdef'[Math.random() * 16 | 0]).join('');
+function bbLog(type, extra) {
+  const l = document.createElement('div');
+  l.textContent = `#${++seq}  ${type}  ${extra || ''}  ·  sha256 ${hex(8)}…  sig ✓`;
+  $('#bbLog').prepend(l); while ($('#bbLog').children.length > 6) $('#bbLog').lastChild.remove();
+}
+function leds(state) {
+  const m = { Q: ['lit', 'dim', 'dim'], UV: ['lit', 'lit', 'dim'], AW: ['dim', 'lit', 'dim'], C: ['dim', 'dim', 'lit'], ALL: ['', '', ''] }[state];
+  ['#ledR', '#ledO', '#ledG'].forEach((s, i) => { $(s).classList.remove('lit', 'dim'); if (m[i]) $(s).classList.add(m[i]); });
+}
+$('#bbQ').onclick = () => { bbState = 'Q'; leds('Q'); bbLog('cmd', 'quarantine · ref merkle a8a0954b…'); bbLog('state', 'CLEAR → QUARANTINED'); };
+$('#bbUV').onclick = () => {
+  if (bbState !== 'Q') { bbLog('uv_on', 'hood not quarantined: logged only'); return; }
+  leds('UV'); $('#uvRing').classList.add('on'); bbLog('uv_on', '143 mA · sash closed');
+  setTimeout(() => { $('#uvRing').classList.remove('on'); bbState = 'AW'; leds('AW'); bbLog('uv_dose_ok', '900 s · mean 143 mA'); bbLog('state', 'QUARANTINED → AWAITING_CN'); }, 2600);
+};
+$('#bbCN').onclick = () => {
+  if (bbState !== 'AW') { bbLog('cmd', 'cn_clean refused: UV dose not proven'); return; }
+  bbState = 'C'; leds('C'); bbLog('cmd', 'cn_clean'); bbLog('state', 'AWAITING_CN → CLEAR');
+};
+enter.s8 = () => { bbState = 'ALL'; leds('ALL'); $('#bbLog').innerHTML = ''; };
+
+/* S10: stratification demo */
+let strat = false;
+function setStrat(on) {
+  strat = on;
+  $('#dB').textContent = on ? 'Others, hood 2' : 'Everyone else';
+  $('#fB').style.width = on ? '28%' : '5%'; $('#pB').textContent = on ? '28%' : '5%';
+  $('#say').textContent = on ? 'Inside hood 2: A ≈ everyone. The hood explains it → “association”, not “cause”.' : 'Pooled: A looks 6× worse.';
+  $('#say').style.color = on ? 'var(--orange)' : '';
+}
+$('#surv').onclick = () => setStrat(!strat);
+enter.s10 = () => { setStrat(false); later(() => setStrat(true), 3400); };
+
+/* S11: the evidence string types itself */
+const EV = $('#evtype').textContent;
+enter.s11 = () => { if (REDUCED) return; const el = $('#evtype'); el.textContent = ''; let i = 0; later(() => every(() => { if (i <= EV.length) el.textContent = EV.slice(0, i++) + '▍'; else el.textContent = EV; }, 40), 1200); };
+
+/* S14: the root types itself */
+const ROOT = $('#hash').textContent;
+enter.s14 = () => { if (REDUCED) return; const el = $('#hash'); el.textContent = ''; let i = 0; later(() => every(() => { if (i <= ROOT.length) el.textContent = ROOT.slice(0, i++); }, 22), 600); };
+
+/* start */
+if (!PRINT) { const h = parseInt(location.hash.slice(1)); slides[0].classList.add('active'); go(isNaN(h) ? 0 : h - 1, true); }
+})();
+</script>
+</body>
+</html>
