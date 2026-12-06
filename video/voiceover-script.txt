@@ -1,0 +1,19 @@
+ALETHEIA demo · voiceover (93 words) · voice: en-US-AvaMultilingualNeural (edge-tts), rate +0%
+Simulated data (fake_data), not clinical.
+
+S0 · Hook  [00:00–00:11]
+Simulated lab, real question: infection, or the bench? ALETHEIA would have raised the alarm on run five, fifteen days before the contact tracing.
+
+S1 · The alarm  [00:11–00:18]
+Replayed on past runs only, the alarm points to hood H2. An association, not a proven cause.
+
+S2 · One sample  [00:19–00:32]
+Test T113: late signal, no CSF infection sign, a stronger neighbour in well six. Probable contamination, confidence zero point eight seven, each clue traced to its file.
+
+S3 · The seal  [00:32–00:38]
+Change one Ct, and the Merkle root changes. Nobody rewrites a verdict quietly.
+
+S4 · Close  [00:39–00:46]
+A hundred and eighteen tests judged. It warns; the technician decides. This is ALETHEIA.
+
+Pronunciation: ALETHEIA = a-leh-THEE-a · PCR, CSF, Ct = letter by letter · T113 = "T one-thirteen" · H2 = "H two" · Merkle = "MER-kul"

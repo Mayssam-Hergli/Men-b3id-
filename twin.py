@@ -742,7 +742,7 @@ def run_tampered(R, folder, tid, target, new_ct):
             word = lambda h: df.loc[has == h, C["detection"]].mode()
             w = word(new_ct > 0)
             if len(w): df.loc[m, C["detection"]] = w.iloc[0]
-        df.to_csv(p, index=False, encoding="utf-8-sig")
+        df.to_csv(p, index=False, encoding="utf-8-sig", lineterminator="\n")
         with ENGINE_LOCK:
             R2 = pipeline.run(tmp, with_stats=False)
         if not R2["ok"]:

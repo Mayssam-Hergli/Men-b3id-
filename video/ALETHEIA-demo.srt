@@ -1,0 +1,58 @@
+1
+00:00:00,350 --> 00:00:05,250
+Simulated lab, real question:
+infection, or the bench?
+
+2
+00:00:05,250 --> 00:00:08,391
+ALETHEIA would have raised
+the alarm on run five,
+
+3
+00:00:08,391 --> 00:00:11,020
+fifteen days before the contact tracing.
+
+4
+00:00:11,570 --> 00:00:15,870
+Replayed on past runs only,
+the alarm points to hood H2.
+
+5
+00:00:15,870 --> 00:00:18,520
+An association, not a proven cause.
+
+6
+00:00:19,070 --> 00:00:26,345
+Test T113: late signal, no CSF infection
+sign, a stronger neighbour in well six.
+
+7
+00:00:26,345 --> 00:00:30,375
+Probable contamination, confidence
+zero point eight seven,
+
+8
+00:00:30,375 --> 00:00:32,460
+each clue traced to its file.
+
+9
+00:00:33,010 --> 00:00:36,560
+Change one Ct, and the
+Merkle root changes.
+
+10
+00:00:36,560 --> 00:00:38,970
+Nobody rewrites a verdict quietly.
+
+11
+00:00:39,520 --> 00:00:41,882
+A hundred and eighteen tests judged.
+
+12
+00:00:41,882 --> 00:00:44,482
+It warns; the technician decides.
+
+13
+00:00:44,482 --> 00:00:46,060
+This is ALETHEIA.
+
