@@ -1,0 +1,119 @@
+test_id,technical_validity,final_call,confidence,evidence,justification
+T001,VALID,NEGATIVE_RELIABLE,0.85,P-03_run_controls · ct; P-05_ct_results · ct,No target detected; run controls OK and internal control on time (Ct 30.0).
+T002,VALID,CONFIRMED_POSITIVE,0.95,P-03_run_controls · ct; P-05_ct_results · ct; P-04_tests · setup_hood; P-04_tests · well; P-07_csf_lab · wbc; P-07_csf_lab · protein; P-07_csf_lab · glucose; P-07_csf_lab · gram; P-07_csf_lab · culture; P-06_samples · antibiotics; P-06_samples · immunosuppression,NM Ct 24.5; 5/5 CSF infection signs.
+T003,VALID,NEGATIVE_RELIABLE,0.85,P-03_run_controls · ct; P-05_ct_results · ct,No target detected; run controls OK and internal control on time (Ct 30.7).
+T004,VALID,NEGATIVE_RELIABLE,0.85,P-03_run_controls · ct; P-05_ct_results · ct,No target detected; run controls OK and internal control on time (Ct 30.6).
+T005,VALID,NEGATIVE_RELIABLE,0.85,P-03_run_controls · ct; P-05_ct_results · ct,No target detected; run controls OK and internal control on time (Ct 30.4).
+T006,VALID,NEGATIVE_RELIABLE,0.85,P-03_run_controls · ct; P-05_ct_results · ct,No target detected; run controls OK and internal control on time (Ct 29.7).
+T007,VALID,NEGATIVE_RELIABLE,0.85,P-03_run_controls · ct; P-05_ct_results · ct,No target detected; run controls OK and internal control on time (Ct 30.5).
+T008,VALID,NEGATIVE_RELIABLE,0.85,P-03_run_controls · ct; P-05_ct_results · ct,No target detected; run controls OK and internal control on time (Ct 30.7).
+T009,VALID,NEGATIVE_RELIABLE,0.85,P-03_run_controls · ct; P-05_ct_results · ct,No target detected; run controls OK and internal control on time (Ct 30.3).
+T010,VALID,NEGATIVE_RELIABLE,0.85,P-03_run_controls · ct; P-05_ct_results · ct,No target detected; run controls OK and internal control on time (Ct 29.0).
+T011,VALID,NEGATIVE_RELIABLE,0.85,P-03_run_controls · ct; P-05_ct_results · ct,No target detected; run controls OK and internal control on time (Ct 31.4).
+T012,VALID,PROBABLE_CONTAMINATION,0.77,P-03_run_controls · ct; P-05_ct_results · ct; P-04_tests · setup_hood; P-04_tests · well; P-07_csf_lab · wbc; P-07_csf_lab · protein; P-07_csf_lab · glucose; P-07_csf_lab · gram; P-07_csf_lab · culture; P-06_samples · antibiotics; P-06_samples · immunosuppression; P-03_run_controls · cn_hood; P-04_tests · retest_of_test_id,SP Ct 41.2; 0/5 CSF infection signs; hood H2 enriched in low-support positives (x1.4); CN prepared in another hood (blind spot); retest negative. Infection not fully excluded.
+T013,VALID,NEGATIVE_RELIABLE,0.85,P-03_run_controls · ct; P-05_ct_results · ct,No target detected; run controls OK and internal control on time (Ct 30.4).
+T014,VALID,NEGATIVE_RELIABLE,0.85,P-03_run_controls · ct; P-05_ct_results · ct,No target detected; run controls OK and internal control on time (Ct 30.0).
+T015,VALID,NEGATIVE_RELIABLE,0.85,P-03_run_controls · ct; P-05_ct_results · ct,No target detected; run controls OK and internal control on time (Ct 29.9).
+T016,VALID,PROBABLE_CONTAMINATION,0.67,P-03_run_controls · ct; P-05_ct_results · ct; P-04_tests · setup_hood; P-04_tests · well; P-07_csf_lab · wbc; P-07_csf_lab · protein; P-07_csf_lab · glucose; P-07_csf_lab · gram; P-07_csf_lab · culture; P-06_samples · antibiotics; P-06_samples · immunosuppression; P-03_run_controls · cn_hood,SP Ct 41.9; 0/5 CSF infection signs; hood H2 enriched in low-support positives (x1.4); CN prepared in another hood (blind spot). Infection not fully excluded.
+T017,VALID,NEGATIVE_RELIABLE,0.85,P-03_run_controls · ct; P-05_ct_results · ct,No target detected; run controls OK and internal control on time (Ct 31.0).
+T018,VALID,NEGATIVE_RELIABLE,0.85,P-03_run_controls · ct; P-05_ct_results · ct,No target detected; run controls OK and internal control on time (Ct 29.5).
+T019,VALID,NEGATIVE_RELIABLE,0.85,P-03_run_controls · ct; P-05_ct_results · ct,No target detected; run controls OK and internal control on time (Ct 30.7).
+T020,VALID,NEGATIVE_RELIABLE,0.85,P-03_run_controls · ct; P-05_ct_results · ct,No target detected; run controls OK and internal control on time (Ct 29.9).
+T021,VALID,NEGATIVE_RELIABLE,0.85,P-03_run_controls · ct; P-05_ct_results · ct,No target detected; run controls OK and internal control on time (Ct 29.8).
+T022,VALID,NEGATIVE_RELIABLE,0.85,P-03_run_controls · ct; P-05_ct_results · ct,No target detected; run controls OK and internal control on time (Ct 30.4).
+T023,VALID,CONFIRMED_POSITIVE,0.95,P-03_run_controls · ct; P-05_ct_results · ct; P-04_tests · setup_hood; P-04_tests · well; P-07_csf_lab · wbc; P-07_csf_lab · protein; P-07_csf_lab · glucose; P-07_csf_lab · gram; P-07_csf_lab · culture; P-06_samples · antibiotics; P-06_samples · immunosuppression,HSV1 Ct 29.0; 2/2 CSF infection signs.
+T024,VALID,NEGATIVE_RELIABLE,0.85,P-03_run_controls · ct; P-05_ct_results · ct,No target detected; run controls OK and internal control on time (Ct 29.6).
+T025,REDUCED_SENSITIVITY,NEGATIVE_LIMITED,0.7,P-03_run_controls · ct; P-05_ct_results · ct; P-05_ct_results · ct (IC),No target detected but internal control late (limit 31.4); sensitivity reduced.
+T026,VALID,NEGATIVE_RELIABLE,0.85,P-03_run_controls · ct; P-05_ct_results · ct,No target detected; run controls OK and internal control on time (Ct 30.0).
+T027,VALID,NEGATIVE_RELIABLE,0.85,P-03_run_controls · ct; P-05_ct_results · ct,No target detected; run controls OK and internal control on time (Ct 29.8).
+T028,VALID,NEGATIVE_RELIABLE,0.85,P-03_run_controls · ct; P-05_ct_results · ct,No target detected; run controls OK and internal control on time (Ct 29.7).
+T029,VALID,NEGATIVE_RELIABLE,0.85,P-03_run_controls · ct; P-05_ct_results · ct,No target detected; run controls OK and internal control on time (Ct 29.9).
+T030,VALID,NEGATIVE_RELIABLE,0.85,P-03_run_controls · ct; P-05_ct_results · ct,No target detected; run controls OK and internal control on time (Ct 30.3).
+T031,VALID,NEGATIVE_RELIABLE,0.85,P-03_run_controls · ct; P-05_ct_results · ct,No target detected; run controls OK and internal control on time (Ct 29.9).
+T032,VALID,PROBABLE_CONTAMINATION,0.77,P-03_run_controls · ct; P-05_ct_results · ct; P-04_tests · setup_hood; P-04_tests · well; P-07_csf_lab · wbc; P-07_csf_lab · protein; P-07_csf_lab · glucose; P-07_csf_lab · gram; P-07_csf_lab · culture; P-06_samples · antibiotics; P-06_samples · immunosuppression; P-03_run_controls · cn_hood; P-04_tests · retest_of_test_id,SP Ct 41.8; 0/5 CSF infection signs; hood H2 enriched in low-support positives (x1.4); CN prepared in another hood (blind spot); retest negative. Infection not fully excluded.
+T033,VALID,NEGATIVE_RELIABLE,0.85,P-03_run_controls · ct; P-05_ct_results · ct,No target detected; run controls OK and internal control on time (Ct 30.0).
+T034,VALID,INCONCLUSIVE,0.58,P-03_run_controls · ct; P-05_ct_results · ct; P-04_tests · setup_hood; P-04_tests · well; P-07_csf_lab · wbc; P-07_csf_lab · protein; P-07_csf_lab · glucose; P-07_csf_lab · gram; P-07_csf_lab · culture; P-06_samples · antibiotics; P-06_samples · immunosuppression; P-03_run_controls · cn_hood,HI Ct 35.2; 2/5 CSF infection signs; antibiotics before sampling: negative culture not informative. Suggest: re-extract from original CSF + target-specific PCR (and culture if possible).
+T035,VALID,NEGATIVE_RELIABLE,0.85,P-03_run_controls · ct; P-05_ct_results · ct,No target detected; run controls OK and internal control on time (Ct 30.4).
+T036,VALID,PROBABLE_CONTAMINATION,0.63,P-03_run_controls · ct; P-05_ct_results · ct; P-04_tests · setup_hood; P-04_tests · well; P-07_csf_lab · wbc; P-07_csf_lab · protein; P-07_csf_lab · glucose; P-07_csf_lab · gram; P-07_csf_lab · culture; P-06_samples · antibiotics; P-06_samples · immunosuppression; P-03_run_controls · cn_hood,SP Ct 38.5; 0/5 CSF infection signs; hood H2 enriched in low-support positives (x1.4); CN prepared in another hood (blind spot). Infection not fully excluded.
+T037,VALID,NEGATIVE_RELIABLE,0.85,P-03_run_controls · ct; P-05_ct_results · ct,No target detected; run controls OK and internal control on time (Ct 30.9).
+T038,VALID,NEGATIVE_RELIABLE,0.85,P-03_run_controls · ct; P-05_ct_results · ct,No target detected; run controls OK and internal control on time (Ct 29.9).
+T039,VALID,NEGATIVE_RELIABLE,0.85,P-03_run_controls · ct; P-05_ct_results · ct,No target detected; run controls OK and internal control on time (Ct 29.2).
+T040,VALID,NEGATIVE_RELIABLE,0.85,P-03_run_controls · ct; P-05_ct_results · ct,No target detected; run controls OK and internal control on time (Ct 30.1).
+T041,VALID,NEGATIVE_RELIABLE,0.85,P-03_run_controls · ct; P-05_ct_results · ct,No target detected; run controls OK and internal control on time (Ct 30.3).
+T042,VALID,CONFIRMED_POSITIVE,0.95,P-03_run_controls · ct; P-05_ct_results · ct; P-04_tests · setup_hood; P-04_tests · well; P-07_csf_lab · wbc; P-07_csf_lab · protein; P-07_csf_lab · glucose; P-07_csf_lab · gram; P-07_csf_lab · culture; P-06_samples · antibiotics; P-06_samples · immunosuppression,EV Ct 29.0; 2/2 CSF infection signs.
+T043,VALID,NEGATIVE_RELIABLE,0.85,P-03_run_controls · ct; P-05_ct_results · ct,No target detected; run controls OK and internal control on time (Ct 29.0).
+T044,VALID,NEGATIVE_RELIABLE,0.85,P-03_run_controls · ct; P-05_ct_results · ct,No target detected; run controls OK and internal control on time (Ct 29.8).
+T045,VALID,NEGATIVE_RELIABLE,0.85,P-03_run_controls · ct; P-05_ct_results · ct,No target detected; run controls OK and internal control on time (Ct 29.1).
+T046,VALID,NEGATIVE_RELIABLE,0.85,P-03_run_controls · ct; P-05_ct_results · ct,No target detected; run controls OK and internal control on time (Ct 30.5).
+T047,VALID,NEGATIVE_RELIABLE,0.85,P-03_run_controls · ct; P-05_ct_results · ct,No target detected; run controls OK and internal control on time (Ct 29.9).
+T048,VALID,NEGATIVE_RELIABLE,0.85,P-03_run_controls · ct; P-05_ct_results · ct,No target detected; run controls OK and internal control on time (Ct 30.3).
+T049,VALID,NEGATIVE_RELIABLE,0.85,P-03_run_controls · ct; P-05_ct_results · ct,No target detected; run controls OK and internal control on time (Ct 31.0).
+T050,VALID,CONFIRMED_POSITIVE,0.93,P-03_run_controls · ct; P-05_ct_results · ct; P-04_tests · setup_hood; P-04_tests · well; P-07_csf_lab · wbc; P-07_csf_lab · protein; P-07_csf_lab · glucose; P-07_csf_lab · gram; P-07_csf_lab · culture; P-06_samples · antibiotics; P-06_samples · immunosuppression; P-03_run_controls · cn_hood,NM Ct 24.5; 5/5 CSF infection signs.
+T051,VALID,PROBABLE_CONTAMINATION,0.67,P-03_run_controls · ct; P-05_ct_results · ct; P-04_tests · setup_hood; P-04_tests · well; P-07_csf_lab · wbc; P-07_csf_lab · protein; P-07_csf_lab · glucose; P-07_csf_lab · gram; P-07_csf_lab · culture; P-06_samples · antibiotics; P-06_samples · immunosuppression; P-03_run_controls · cn_hood,SP Ct 41.6; 0/5 CSF infection signs; hood H2 enriched in low-support positives (x1.4); CN prepared in another hood (blind spot). Infection not fully excluded.
+T052,VALID,NEGATIVE_RELIABLE,0.85,P-03_run_controls · ct; P-05_ct_results · ct,No target detected; run controls OK and internal control on time (Ct 30.4).
+T053,VALID,NEGATIVE_RELIABLE,0.85,P-03_run_controls · ct; P-05_ct_results · ct,No target detected; run controls OK and internal control on time (Ct 29.5).
+T054,VALID,NEGATIVE_RELIABLE,0.85,P-03_run_controls · ct; P-05_ct_results · ct,No target detected; run controls OK and internal control on time (Ct 30.2).
+T055,VALID,PROBABLE_CONTAMINATION,0.57,P-03_run_controls · ct; P-05_ct_results · ct; P-04_tests · setup_hood; P-04_tests · well; P-07_csf_lab · wbc; P-07_csf_lab · protein; P-07_csf_lab · glucose; P-07_csf_lab · gram; P-07_csf_lab · culture; P-06_samples · antibiotics; P-06_samples · immunosuppression; P-03_run_controls · cn_hood,SP Ct 40.7; 0/5 CSF infection signs; hood H2 enriched in low-support positives (x1.4); CN prepared in another hood (blind spot). Infection not fully excluded.
+T056,VALID,NEGATIVE_RELIABLE,0.85,P-03_run_controls · ct; P-05_ct_results · ct,No target detected; run controls OK and internal control on time (Ct 31.1).
+T057,VALID,NEGATIVE_RELIABLE,0.85,P-03_run_controls · ct; P-05_ct_results · ct,No target detected; run controls OK and internal control on time (Ct 29.0).
+T058,VALID,NEGATIVE_RELIABLE,0.85,P-03_run_controls · ct; P-05_ct_results · ct,No target detected; run controls OK and internal control on time (Ct 30.6).
+T059,RUN_INVALID,INCONCLUSIVE,0.6,P-03_run_controls · ct; P-05_ct_results · ct,Run controls failed on recomputation; negative cannot be trusted. Repeat on a valid run.
+T060,RUN_INVALID,INCONCLUSIVE,0.6,P-03_run_controls · ct; P-05_ct_results · ct,Run controls failed on recomputation; negative cannot be trusted. Repeat on a valid run.
+T061,RUN_INVALID,INCONCLUSIVE,0.6,P-03_run_controls · ct; P-05_ct_results · ct,Run controls failed on recomputation; negative cannot be trusted. Repeat on a valid run.
+T062,RUN_INVALID,INCONCLUSIVE,0.6,P-03_run_controls · ct; P-05_ct_results · ct,Run controls failed on recomputation; negative cannot be trusted. Repeat on a valid run.
+T063,RUN_INVALID,INCONCLUSIVE,0.6,P-03_run_controls · ct; P-05_ct_results · ct,Run controls failed on recomputation; negative cannot be trusted. Repeat on a valid run.
+T064,RUN_INVALID,INCONCLUSIVE,0.6,P-03_run_controls · ct; P-05_ct_results · ct,Run controls failed on recomputation; negative cannot be trusted. Repeat on a valid run.
+T065,RUN_INVALID,INCONCLUSIVE,0.6,P-03_run_controls · ct; P-05_ct_results · ct,Run controls failed on recomputation; negative cannot be trusted. Repeat on a valid run.
+T066,RUN_INVALID,INCONCLUSIVE,0.6,P-03_run_controls · ct; P-05_ct_results · ct,Run controls failed on recomputation; negative cannot be trusted. Repeat on a valid run.
+T067,RUN_INVALID,INCONCLUSIVE,0.6,P-03_run_controls · ct; P-05_ct_results · ct,Run controls failed on recomputation; negative cannot be trusted. Repeat on a valid run.
+T068,VALID,NEGATIVE_RELIABLE,0.85,P-03_run_controls · ct; P-05_ct_results · ct,No target detected; run controls OK and internal control on time (Ct 31.0).
+T069,VALID,NEGATIVE_RELIABLE,0.85,P-03_run_controls · ct; P-05_ct_results · ct,No target detected; run controls OK and internal control on time (Ct 28.7).
+T070,VALID,NEGATIVE_RELIABLE,0.85,P-03_run_controls · ct; P-05_ct_results · ct,No target detected; run controls OK and internal control on time (Ct 29.8).
+T071,VALID,CONFIRMED_POSITIVE,0.93,P-03_run_controls · ct; P-05_ct_results · ct; P-04_tests · setup_hood; P-04_tests · well; P-07_csf_lab · wbc; P-07_csf_lab · protein; P-07_csf_lab · glucose; P-07_csf_lab · gram; P-07_csf_lab · culture; P-06_samples · antibiotics; P-06_samples · immunosuppression; P-03_run_controls · cn_hood,HSV1 Ct 29.0; 2/2 CSF infection signs.
+T072,VALID,NEGATIVE_RELIABLE,0.85,P-03_run_controls · ct; P-05_ct_results · ct,No target detected; run controls OK and internal control on time (Ct 30.4).
+T073,VALID,NEGATIVE_RELIABLE,0.85,P-03_run_controls · ct; P-05_ct_results · ct,No target detected; run controls OK and internal control on time (Ct 30.0).
+T074,VALID,NEGATIVE_RELIABLE,0.85,P-03_run_controls · ct; P-05_ct_results · ct,No target detected; run controls OK and internal control on time (Ct 30.6).
+T075,VALID,NEGATIVE_RELIABLE,0.85,P-03_run_controls · ct; P-05_ct_results · ct,No target detected; run controls OK and internal control on time (Ct 29.7).
+T076,VALID,NEGATIVE_RELIABLE,0.85,P-03_run_controls · ct; P-05_ct_results · ct,No target detected; run controls OK and internal control on time (Ct 29.4).
+T077,VALID,NEGATIVE_RELIABLE,0.85,P-03_run_controls · ct; P-05_ct_results · ct,No target detected; run controls OK and internal control on time (Ct 30.1).
+T078,REDUCED_SENSITIVITY,NEGATIVE_LIMITED,0.7,P-03_run_controls · ct; P-05_ct_results · ct; P-05_ct_results · ct (IC),No target detected but internal control late (limit 31.7); sensitivity reduced.
+T079,VALID,NEGATIVE_RELIABLE,0.85,P-03_run_controls · ct; P-05_ct_results · ct,No target detected; run controls OK and internal control on time (Ct 30.6).
+T080,VALID,NEGATIVE_RELIABLE,0.85,P-03_run_controls · ct; P-05_ct_results · ct,No target detected; run controls OK and internal control on time (Ct 29.6).
+T081,VALID,NEGATIVE_RELIABLE,0.85,P-03_run_controls · ct; P-05_ct_results · ct,No target detected; run controls OK and internal control on time (Ct 30.1).
+T082,VALID,NEGATIVE_RELIABLE,0.85,P-03_run_controls · ct; P-05_ct_results · ct,No target detected; run controls OK and internal control on time (Ct 29.3).
+T083,VALID,NEGATIVE_RELIABLE,0.85,P-03_run_controls · ct; P-05_ct_results · ct,No target detected; run controls OK and internal control on time (Ct 29.9).
+T084,VALID,NEGATIVE_RELIABLE,0.85,P-03_run_controls · ct; P-05_ct_results · ct,No target detected; run controls OK and internal control on time (Ct 29.5).
+T085,VALID,NEGATIVE_RELIABLE,0.85,P-03_run_controls · ct; P-05_ct_results · ct,No target detected; run controls OK and internal control on time (Ct 30.5).
+T086,VALID,NEGATIVE_RELIABLE,0.85,P-03_run_controls · ct; P-05_ct_results · ct,No target detected; run controls OK and internal control on time (Ct 30.3).
+T087,VALID,NEGATIVE_RELIABLE,0.85,P-03_run_controls · ct; P-05_ct_results · ct,No target detected; run controls OK and internal control on time (Ct 31.0).
+T088,VALID,NEGATIVE_RELIABLE,0.85,P-03_run_controls · ct; P-05_ct_results · ct,No target detected; run controls OK and internal control on time (Ct 28.5).
+T089,VALID,NEGATIVE_RELIABLE,0.85,P-03_run_controls · ct; P-05_ct_results · ct,No target detected; run controls OK and internal control on time (Ct 30.0).
+T090,VALID,NEGATIVE_RELIABLE,0.85,P-03_run_controls · ct; P-05_ct_results · ct,No target detected; run controls OK and internal control on time (Ct 29.2).
+T091,VALID,NEGATIVE_RELIABLE,0.85,P-03_run_controls · ct; P-05_ct_results · ct,No target detected; run controls OK and internal control on time (Ct 29.5).
+T092,VALID,NEGATIVE_RELIABLE,0.85,P-03_run_controls · ct; P-05_ct_results · ct,No target detected; run controls OK and internal control on time (Ct 29.3).
+T093,VALID,NEGATIVE_RELIABLE,0.85,P-03_run_controls · ct; P-05_ct_results · ct,No target detected; run controls OK and internal control on time (Ct 29.8).
+T094,VALID,NEGATIVE_RELIABLE,0.85,P-03_run_controls · ct; P-05_ct_results · ct,No target detected; run controls OK and internal control on time (Ct 29.7).
+T095,VALID,NEGATIVE_RELIABLE,0.85,P-03_run_controls · ct; P-05_ct_results · ct,No target detected; run controls OK and internal control on time (Ct 30.0).
+T096,VALID,NEGATIVE_RELIABLE,0.85,P-03_run_controls · ct; P-05_ct_results · ct,No target detected; run controls OK and internal control on time (Ct 29.0).
+T097,VALID,NEGATIVE_RELIABLE,0.85,P-03_run_controls · ct; P-05_ct_results · ct,No target detected; run controls OK and internal control on time (Ct 29.7).
+T098,VALID,NEGATIVE_RELIABLE,0.85,P-03_run_controls · ct; P-05_ct_results · ct,No target detected; run controls OK and internal control on time (Ct 29.5).
+T099,VALID,NEGATIVE_RELIABLE,0.85,P-03_run_controls · ct; P-05_ct_results · ct,No target detected; run controls OK and internal control on time (Ct 30.5).
+T100,VALID,CONFIRMED_POSITIVE,0.95,P-03_run_controls · ct; P-05_ct_results · ct; P-04_tests · setup_hood; P-04_tests · well; P-07_csf_lab · wbc; P-07_csf_lab · protein; P-07_csf_lab · glucose; P-07_csf_lab · gram; P-07_csf_lab · culture; P-06_samples · antibiotics; P-06_samples · immunosuppression,EV Ct 29.0; 2/2 CSF infection signs.
+T101,VALID,NEGATIVE_RELIABLE,0.85,P-03_run_controls · ct; P-05_ct_results · ct,No target detected; run controls OK and internal control on time (Ct 31.0).
+T102,VALID,NEGATIVE_RELIABLE,0.85,P-03_run_controls · ct; P-05_ct_results · ct,No target detected; run controls OK and internal control on time (Ct 30.4).
+T103,VALID,NEGATIVE_RELIABLE,0.85,P-03_run_controls · ct; P-05_ct_results · ct,No target detected; run controls OK and internal control on time (Ct 29.6).
+T104,VALID,NEGATIVE_RELIABLE,0.85,P-03_run_controls · ct; P-05_ct_results · ct,No target detected; run controls OK and internal control on time (Ct 29.5).
+T105,VALID,NEGATIVE_RELIABLE,0.85,P-03_run_controls · ct; P-05_ct_results · ct,No target detected; run controls OK and internal control on time (Ct 30.2).
+T106,VALID,NEGATIVE_RELIABLE,0.85,P-03_run_controls · ct; P-05_ct_results · ct,No target detected; run controls OK and internal control on time (Ct 30.6).
+T107,VALID,NEGATIVE_RELIABLE,0.85,P-03_run_controls · ct; P-05_ct_results · ct,No target detected; run controls OK and internal control on time (Ct 30.6).
+T108,VALID,NEGATIVE_RELIABLE,0.85,P-03_run_controls · ct; P-05_ct_results · ct,No target detected; run controls OK and internal control on time (Ct 30.0).
+T109,VALID,NEGATIVE_RELIABLE,0.85,P-03_run_controls · ct; P-05_ct_results · ct,No target detected; run controls OK and internal control on time (Ct 29.3).
+T110,VALID,NEGATIVE_RELIABLE,0.85,P-03_run_controls · ct; P-05_ct_results · ct,No target detected; run controls OK and internal control on time (Ct 30.1).
+T111,VALID,NEGATIVE_RELIABLE,0.85,P-03_run_controls · ct; P-05_ct_results · ct,No target detected; run controls OK and internal control on time (Ct 29.5).
+T112,VALID,CONFIRMED_POSITIVE,0.93,P-03_run_controls · ct; P-05_ct_results · ct; P-04_tests · setup_hood; P-04_tests · well; P-07_csf_lab · wbc; P-07_csf_lab · protein; P-07_csf_lab · glucose; P-07_csf_lab · gram; P-07_csf_lab · culture; P-06_samples · antibiotics; P-06_samples · immunosuppression; P-03_run_controls · cn_hood,NM Ct 22.0; 5/5 CSF infection signs.
+T113,VALID,PROBABLE_CONTAMINATION,0.87,P-03_run_controls · ct; P-05_ct_results · ct; P-04_tests · setup_hood; P-04_tests · well; P-07_csf_lab · wbc; P-07_csf_lab · protein; P-07_csf_lab · glucose; P-07_csf_lab · gram; P-07_csf_lab · culture; P-06_samples · antibiotics; P-06_samples · immunosuppression; P-04_tests · well; P-03_run_controls · cn_hood,NM Ct 40.5; 0/5 CSF infection signs; stronger same-target signal in adjacent well 6; hood H2 enriched in low-support positives (x1.4); CN prepared in another hood (blind spot). Infection not fully excluded.
+T114,VALID,NEGATIVE_RELIABLE,0.85,P-03_run_controls · ct; P-05_ct_results · ct,No target detected; run controls OK and internal control on time (Ct 28.8).
+T115,VALID,NEGATIVE_RELIABLE,0.85,P-03_run_controls · ct; P-05_ct_results · ct,No target detected; run controls OK and internal control on time (Ct 29.6).
+T116,VALID,NEGATIVE_RELIABLE,0.85,P-03_run_controls · ct; P-05_ct_results · ct,No target detected; run controls OK and internal control on time (Ct 29.5).
+T117,VALID,NEGATIVE_RELIABLE,0.85,P-03_run_controls · ct; P-05_ct_results · ct,No target detected; run controls OK and internal control on time (Ct 30.1).
+T118,VALID,NEGATIVE_RELIABLE,0.85,P-03_run_controls · ct; P-05_ct_results · ct,No target detected; run controls OK and internal control on time (Ct 30.1).

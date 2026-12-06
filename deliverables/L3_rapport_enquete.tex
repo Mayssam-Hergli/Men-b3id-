@@ -1,0 +1,114 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{lmodern}
+\usepackage[margin=1.7cm,top=1.5cm,bottom=1.6cm]{geometry}
+\usepackage{booktabs,tabularx,array}
+\usepackage{enumitem}
+\usepackage[table]{xcolor}
+\usepackage{microtype}
+\usepackage[colorlinks=true,urlcolor=blue!50!black,linkcolor=blue!50!black]{hyperref}
+\setlist{itemsep=1pt,topsep=2pt,leftmargin=1.2em}
+\setlength{\parskip}{3pt}\setlength{\parindent}{0pt}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\renewcommand{\arraystretch}{1.12}
+\definecolor{navy}{HTML}{13355B}\definecolor{orange}{HTML}{D9622B}
+\newcommand{\call}[1]{\texttt{\footnotesize #1}}
+\newcommand{\sect}[1]{\vspace{4pt}{\large\bfseries\color{navy}#1}\par\vspace{1pt}}
+
+\begin{document}
+{\LARGE\bfseries\color{navy} ALETHEIA --- Rapport d'enquête (L3)}\\[2pt]
+{\small BIOCRYPT 1.0 · Project Zero : \emph{The Sterile Lie} · INSAT, Tunis · Mohamed Amine Aissaoui, Mayssam Hergli, Youssef El Mhamdi}\\[3pt]
+\fcolorbox{orange}{white}{\parbox{0.97\linewidth}{\small\textbf{Données simulées, non cliniques.} Jeu de 118 tests et 12 runs au format du brief
+(P-00 à P-08, dossier \texttt{fake\_data}), utilisé à la place des fichiers du challenge, comme convenu avec les organisateurs.
+Verdicts : \texttt{verdicts.csv} (L2). Sceau Merkle des 9 fichiers d'entrée et des 118 verdicts :
+\texttt{2f937848f3761aac\ldots 1738685708}. Reproduire : \texttt{python run.py fake\_data outputs/fake}.}}
+
+\sect{1. Conclusion}
+\begin{itemize}
+\item \textbf{Les positifs inattendus suivent la paillasse, pas les patients.} Les 8 positifs inattendus ont tous été préparés sous la
+\textbf{hotte H2} (8/58, soit 14\,\%, contre 0/60 ailleurs ; Fisher unilatéral $p=0{,}0026$, BH $q=0{,}028$), dans 5 services différents.
+7 d'entre eux sont en puits 3 ou 7. L'association \textbf{persiste après stratification par chacun des autres facteurs} (§3).
+C'est une \emph{association robuste}, pas une cause démontrée.
+\item \textbf{7 contaminations probables} (\call{PROBABLE\_CONTAMINATION}) : Ct tardifs (38,5 à 41,9), 0/5 signe d'infection dans le LCR,
+hotte H2 sans contrôle négatif propre. Deux d'entre elles ont un retest négatif (T012 $\to$ T117, T032 $\to$ T118).
+\item \textbf{Le cas familial « Haddad » n'est pas un foyer démontré.} Deux méningocoques sont réels (T002 et T050 : Ct 24,5, 5/5 signes,
+culture \emph{N. meningitidis}, runs et services différents). Le troisième (\textbf{T113}, Ct 40,5, LCR stérile) est une contamination probable.
+Il a été préparé en puits 7 de R12, juste à côté de T112 (puits 6, méningocoque d'un autre patient à Ct 22,0) : c'est une projection.
+Or le journal du labo indique que le traçage des contacts a démarré le 28 octobre, sur ce « 3\textsuperscript{e} méningocoque ».
+\item \textbf{L'alerte aurait été donnée tôt.} Rejouée sur les seules données passées, l'alerte sur H2 se déclenche après le \textbf{run 5 sur 12}
+(R05, 13 oct.), \textbf{15 jours avant le traçage}. Une alerte aussi précoce et aussi forte n'apparaît que dans \textbf{4\,\%} de 200 historiques
+permutés. En revanche, \emph{une} alerte quelconque apparaît dans 70\,\% d'entre eux : c'est un signal « allez voir », pas une preuve.
+\end{itemize}
+
+\sect{2. Preuves}
+\begin{tabularx}{\linewidth}{@{}lrY@{}}\toprule
+\textbf{Verdict final} & \textbf{n} & \textbf{Ce qui le fonde (extrait de \texttt{justification})}\\\midrule
+\call{CONFIRMED\_POSITIVE} & 7 & Ct précoce et signes concordants : 3 méningocoques (Ct 22,0 à 24,5, 5/5 signes), 2 HSV1 et 2 entérovirus (2/2 signes)\\
+\call{PROBABLE\_CONTAMINATION} & 7 & T012, T016, T032, T036, T051, T055 (SP, Ct 38,5--41,9) et T113 (NM, Ct 40,5) : 0/5 signe, hotte H2 enrichie ($\times$1,4), CN préparé dans une autre hotte\\
+\call{INCONCLUSIVE} & 10 & 9 tests du run R07 invalide, plus T034 (HI, Ct 35,2, 2/5 signes, antibiotiques avant ponction : une culture négative ne prouve rien)\\
+\call{NEGATIVE\_LIMITED} & 2 & T025, T078 : contrôle interne en retard (au-delà de la médiane du run + 3·MAD)\\
+\call{NEGATIVE\_RELIABLE} & 92 & aucune cible détectée, run valide, contrôle interne normal\\\bottomrule
+\end{tabularx}
+
+\textbf{Audit des contrôles.} Le statut de chaque run est recalculé à partir des contrôles (CP : toutes les cibles détectées ; CN : aucune).
+R07 est \call{INVALID} : signal SP à Ct 38,5 dans le CN. Le labo l'avait aussi déclaré invalide, donc il n'y a aucun désaccord.
+Surtout, \textbf{sur les 6 runs préparés sous H2 (R02, R04, R06, R08, R10, R12), le CN a toujours été préparé sous H1} :
+H2 n'a jamais eu de contrôle négatif. C'est ce \emph{blind spot} qui a laissé passer la contamination.
+
+\textbf{Chaque verdict cite ses sources} (fichier · colonne, ex. \texttt{P-04\_tests · setup\_hood ; P-05\_ct\_results · ct ; P-07\_csf\_lab · wbc, glucose, gram, culture}).
+Chaque verdict a sa propre preuve d'inclusion dans le sceau Merkle. Modifier un seul Ct change la racine (test automatisé).
+
+\sect{3. Hypothèses écartées, et pourquoi}
+Chaque suspect est testé (Fisher unilatéral, correction BH), puis re-testé \emph{à l'intérieur} de chaque niveau des autres facteurs
+(test de Mantel-Haenszel exact). Pour H2, l'odds ratio brut est de 20,4 ; il reste élevé et significatif dans toutes les strates.\\[2pt]
+\begin{tabularx}{\linewidth}{@{}lYl@{}}\toprule
+\textbf{Hypothèse} & \textbf{Ce que montrent les données} & \textbf{H2 à l'intérieur (OR, $p$)}\\\midrule
+Épidémie réelle / un service & Aucun service enrichi (au maximum Pédiatrie, 3/23, $p=0{,}19$). Les 8 cas couvrent 5 services : une infection suit les patients, ici le signal suit la hotte. & 4,2 ; 0,008 \textbf{persiste}\\
+Un technicien & OP3 5/49 ($p=0{,}19$, $q=0{,}68$), OP1 2/30, OP2 1/39 : aucun enrichissement & 7,6 ; 0,003 \textbf{persiste}\\
+Un lot de réactifs & Kit K1 5/48 ($p=0{,}18$) ; extraction E1 5/38 ($p=0{,}07$, $q=0{,}38$) : non significatif & 8,1 / 7,5 ; $\le$0,003\\
+Un thermocycleur & TC-A 3/51, TC-B 5/67 ($p=0{,}52$) & 10,9 ; 0,003 \textbf{persiste}\\
+Une période & Semaine du 5 oct. 5/38 ($p=0{,}07$, $q=0{,}38$) & 6,9 ; 0,002 \textbf{persiste}\\
+Un geste / une position & Puits 7 : 4/12, association robuste. La contamination se concentre en puits 3 et 7 \emph{sous H2} : un geste de pipetage dans cette hotte est plausible, à vérifier & 10,7 ; 0,001 \textbf{persiste}\\
+Circularité de notre méthode & L'axe « paillasse » du verdict utilise déjà la hotte. Avec un critère qui ignore nos verdicts (LCR seul), le 1\textsuperscript{er} suspect devient le puits 7 et H2 reste robuste (rang 2). Les deux classements sont montrés. & ---\\\bottomrule
+\end{tabularx}
+
+\sect{4. Vérifications recommandées}
+\begin{enumerate}[leftmargin=1.4em]
+\item \textbf{Hotte H2} : la mettre en quarantaine, la décontaminer (UV mesuré, surfaces), puis la libérer après un CN propre
+\emph{préparé sous H2}. Ensuite, préparer un CN dans chaque hotte utilisée, sur chaque run (fin du \emph{blind spot}).
+Observer le geste de pipetage sur les puits 3 et 7.
+\item \textbf{Les 7 contaminations probables} : les retester à partir du LCR d'origine, dans une hotte propre. T012 et T032 sont déjà négatives au retest.
+\item \textbf{T034} (HI, antibiotiques) : ré-extraction et PCR ciblée, hémocultures et antigènes. Ne pas conclure à une contamination.
+\item \textbf{Run R07} : refaire les 9 tests (T059--T067) sur un run valide. \textbf{T025, T078} : refaire avec ré-extraction ou dilution au 1/10.
+\item \textbf{Traçage des contacts} : informer les cliniciens que le 3\textsuperscript{e} cas (T113) est une contamination probable. La décision reste au biologiste et au clinicien.
+\end{enumerate}
+
+\textbf{Plan de typage du cluster « Haddad »} (la PCR identifie l'espèce, jamais la souche) :
+\begin{enumerate}[leftmargin=1.4em]
+\item PCR de génogroupe sur les extraits de LCR d'origine de T002, T050 et T113. Des génogroupes différents excluent une souche unique.
+\item Séquençage du génome entier sans culture, directement sur le LCR (amplification sélective SWGA ou capture de sondes), puis cgMLST et typage porA/fetA comparés sur PubMLST.
+\item Séquencer aussi la souche du contrôle positif et \textbf{T112} (le voisin de T113). Si T113 correspond à T112 ou au CP, c'est une contamination de laboratoire.
+\item Précautions : un échantillon à Ct tardif contient peu d'ADN et peut ne pas donner de génome ; un échec de séquençage n'est pas un résultat négatif.
+Travailler sous une hotte propre, avec un blanc d'extraction et un témoin sans matrice. En parallèle, vérifier les vrais liens épidémiologiques (foyer, dates de contact).
+\end{enumerate}
+
+\sect{5. Limites}
+\begin{itemize}
+\item \textbf{Données simulées} au format du brief : les conclusions valident la méthode, pas un événement réel.
+\item \textbf{Association, pas causalité} : la stratification ne contrôle que les facteurs présents dans les fichiers ; il n'y a pas eu d'intervention.
+\item \textbf{Nos règles} : poids des 4 indices (0,25 / 0,20 / 0,35 / 0,20), seuils de décision (0,40 / 0,55), règle du contrôle interne (médiane + 3·MAD)
+et seuils du LCR (normes adultes usuelles) sont nos conventions. Ils sont réunis dans un seul fichier (\texttt{engine/config.py}).
+Avec un poids « LCR » à 0, 4 des 7 contaminations deviennent \call{INCONCLUSIVE} : ces verdicts reposent d'abord sur la méthode indépendante.
+\item \textbf{Petits effectifs} : l'exact test est utilisé partout, mais les intervalles restent larges (ex. 4/19 au moment de l'alerte).
+\item \textbf{Le sceau} détecte une modification par fichier et par ligne de verdict, pas par cellule.
+\item \textbf{Relecture humaine en attente} : la formulation des vérifications recommandées et les détails du plan de séquençage ont été proposés
+avec l'aide d'une IA ; ils sont marqués « à vérifier » dans \texttt{AI\_LEDGER.md} (L4).
+\end{itemize}
+
+\vfill
+{\footnotesize Outil et code : \url{https://github.com/Mayssam-Hergli/Men-b3id-} (L1). Chaque chiffre de ce rapport est produit par
+\texttt{python run.py fake\_data outputs/fake} (fichiers \texttt{report.html}, \texttt{suspects\_*.csv}, \texttt{replay\_*.csv}, \texttt{pitch\_numbers.md}).
+ALETHEIA avertit ; le technicien décide.}
+\end{document}
