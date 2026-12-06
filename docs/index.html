@@ -582,7 +582,7 @@ body.print #ui, body.print #progress, body.print #hint, body.print .noprint{disp
 <!-- ============================== 14 ============================== -->
 <section class="slide" id="s14">
   <div class="pad">
-    <div class="zt a-fade">ZERO TRUST LAB<br>MERKLE ROOT (simulated data) · <code id="hash">a8a0954bfdc641a2eb922d57fc4cf0c1ad55a4b80dfbc25e8be3d9b0ff5536a1</code></div>
+    <div class="zt a-fade">ZERO TRUST LAB<br>MERKLE ROOT (simulated data) · <code id="hash">2f937848f3761aacafe51d3b93f6257dd84127634e42f8c134d13d1738685708</code></div>
     <div class="q"><span class="a-up" style="animation-delay:.2s">Never trust a Ct.</span><br><span class="a-up" style="animation-delay:.7s">Always verify.</span></div>
     <div class="hr a-growx" style="animation-delay:1s"></div>
     <div class="ty a-up" style="animation-delay:1.3s">THANK YOU</div>
@@ -791,7 +791,7 @@ function leds(state) {
   const m = { Q: ['lit', 'dim', 'dim'], UV: ['lit', 'lit', 'dim'], AW: ['dim', 'lit', 'dim'], C: ['dim', 'dim', 'lit'], ALL: ['', '', ''] }[state];
   ['#ledR', '#ledO', '#ledG'].forEach((s, i) => { $(s).classList.remove('lit', 'dim'); if (m[i]) $(s).classList.add(m[i]); });
 }
-$('#bbQ').onclick = () => { bbState = 'Q'; leds('Q'); bbLog('cmd', 'quarantine · ref merkle a8a0954b…'); bbLog('state', 'CLEAR → QUARANTINED'); };
+$('#bbQ').onclick = () => { bbState = 'Q'; leds('Q'); bbLog('cmd', 'quarantine · ref merkle 2f937848…'); bbLog('state', 'CLEAR → QUARANTINED'); };
 $('#bbUV').onclick = () => {
   if (bbState !== 'Q') { bbLog('uv_on', 'hood not quarantined: logged only'); return; }
   leds('UV'); $('#uvRing').classList.add('on'); bbLog('uv_on', '143 mA · sash closed');
