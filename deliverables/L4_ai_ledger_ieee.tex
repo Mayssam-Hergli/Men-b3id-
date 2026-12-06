@@ -1,0 +1,245 @@
+\documentclass[conference,a4paper]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,array}
+\usepackage[table]{xcolor}
+\usepackage{cite}
+\usepackage{url}
+
+\definecolor{okc}{HTML}{23804A}\definecolor{fixc}{HTML}{D9622B}
+\definecolor{rejc}{HTML}{C62828}\definecolor{tbdc}{HTML}{A07A1C}
+\definecolor{paper}{HTML}{F1F1F1}
+\newcommand{\stKept}{\textcolor{okc}{\textbf{Kept}}}
+\newcommand{\stFixed}{\textcolor{fixc}{\textbf{Fixed}}}
+\newcommand{\stRej}{\textcolor{rejc}{\textbf{Rejected}}}
+\newcommand{\stTbd}{\textcolor{tbdc}{\textbf{To verify}}}
+\newcommand{\code}[1]{\texttt{\scriptsize #1}}
+\newcolumntype{Lnum}{>{\raggedright\arraybackslash\bfseries}p{0.32cm}}
+\newcolumntype{Lprop}{>{\raggedright\arraybackslash}p{5.1cm}}
+\newcolumntype{Lver}{>{\raggedright\arraybackslash}p{6.1cm}}
+\newcolumntype{Lout}{>{\raggedright\arraybackslash}p{4.1cm}}
+\newcolumntype{Lown}{>{\centering\arraybackslash}p{0.55cm}}
+\newcommand{\ledgerhead}{\toprule \# & \textbf{Proposed by the AI} & \textbf{Verified how} & \textbf{Outcome} & \textbf{Own.}\\\midrule}
+
+\begin{document}
+
+\title{Verifying an AI Coding Assistant Under Hackathon Pressure:\\ The AI Verification Register of ALETHEIA}
+
+\author{\IEEEauthorblockN{Mohamed Amine Aissaoui, Mayssam Hergli, Youssef El Mhamdi}
+\IEEEauthorblockA{INSAT, Tunis, Tunisia\\
+BIOCRYPT 1.0 --- Project Zero: \emph{The Sterile Lie} --- Deliverable L4}}
+
+\maketitle
+
+\begin{abstract}
+ALETHEIA is a tool that decides, for every diagnostic PCR test, whether a positive is a real infection, a probable
+laboratory contamination, or undecidable, and seals its evidence in a Merkle root. It was built in two nights with an
+AI coding assistant (Claude Code, Anthropic). The challenge rule requires every AI claim to be verified against the data
+or the literature and logged. This paper presents the resulting register: 36 entries over six work sessions, each
+recording what the AI proposed, how it was verified, the outcome, and a human owner. Thirteen proposals were kept as
+they were, six were fixed because the AI was wrong or incomplete, and seventeen remain explicitly open for human review.
+None of the real entries was rejected outright, but two of the five format examples were. The errors caught include a
+stratification bug, a clinically wrong Gram rule, a misleading figure caption, a thread-safety flaw and a user-interface bug.
+We describe the verification protocol (automated tests, an independent re-computation script, invariance tests, manual
+data reading, literature) and the lessons learned. All data are simulated; nothing here is clinical.
+\end{abstract}
+
+\begin{IEEEkeywords}
+AI-assisted software engineering, verification, reproducibility, diagnostic PCR, contamination, audit trail
+\end{IEEEkeywords}
+
+\section{Introduction}
+AI coding assistants speed up prototyping, but they also produce plausible code, thresholds and biological statements
+that may be wrong. In a scored scientific challenge this is a rigour problem. The BIOCRYPT~1.0 brief therefore states that
+AI is allowed, but every AI claim must be verified and logged, and that ``a conclusion an AI proposed that we cannot
+justify with the data counts as unverified''.
+
+Our response is \texttt{AI\_LEDGER.md}, a register kept alongside the code during development, not written afterwards.
+Each entry has four fields:
+\begin{itemize}
+\item \emph{Proposed}: what the AI said or wrote;
+\item \emph{Verified how}: the test, script, data check or reference;
+\item \emph{Outcome}: \stKept, \stFixed, \stRej\ or \stTbd;
+\item \emph{Owner}: the team member who signs off.
+\end{itemize}
+This paper is the formal version of that register (deliverable L4). It is backed by the public repository~\cite{repo}.
+
+\section{The System Being Verified}
+ALETHEIA reads the laboratory's CSV files (P-00 to P-08). It runs in five stages:
+\begin{enumerate}
+\item \textbf{Schema gate:} checks files, columns, types, keys and joins.
+\item \textbf{Run audit:} recomputes each run's status from its positive and negative controls.
+\item \textbf{Verdicts:} scores each positive with a four-axis \emph{Contamination Fingerprint}: trace after decontam~\cite{davis2018},
+splash after SCRuB~\cite{austin2023}, independent CSF evidence, and bench clustering.
+\item \textbf{Suspects:} ranks suspect factors with exact stratified tests~\cite{mh1959}.
+\item \textbf{Replay and seal:} replays the runs on past data only, then seals the inputs and verdicts in a Merkle root~\cite{merkle1987}.
+\end{enumerate}
+The evaluation data are simulated: 118 tests and 12 runs in the brief's format, plus the organisers' simulated workshop
+dataset (80 tests).
+
+\section{Verification Protocol}
+Five means of verification were used, often combined:
+\begin{enumerate}
+\item \textbf{Automated tests} (pytest; 46 at the end), each targeting one claim. For example, the exact stratified test
+must equal one-sided Fisher with one stratum.
+\item \textbf{Independent re-computation}: \code{tools/verify\_ledger.py} recomputes the statistics without the code under
+test. It uses brute-force enumeration with integer combinatorics only, R's documented example values, statsmodels, a threshold sweep,
+and a 200-shuffle permutation null of the replay.
+\item \textbf{Invariance}: \code{tests/fake\_p09.py} renames every identifier and shuffles rows and columns. Verdicts must stay identical.
+This stands in for the unseen dataset P-09.
+\item \textbf{Manual data reading}: rows of the workshop data were read by hand to check what a rule did.
+\item \textbf{Brief and literature}: the team brief and the cited papers.
+\end{enumerate}
+An entry stays \stTbd\ until a named human checks it. This applies especially to biology wording and team decisions.
+
+\section{The Register}
+Tables~\ref{tab:s1}--\ref{tab:s56} reproduce all 36 entries, grouped by work session. The five format examples (E1--E5)
+show the method:
+\begin{itemize}
+\item E1 --- ``a late Ct means contamination'': \stRej\ as a stand-alone rule.
+\item E2 --- a fixed IC threshold: \stFixed, replaced by the run median + 3$\cdot$MAD.
+\item E3 --- ``hood 2 causes it'': \stFixed, reworded to ``robust association''.
+\item E4 --- SCRuB's 1.5-well leak distance: \stKept, cited.
+\item E5 --- ``same family = outbreak'': \stRej, replaced by a sequencing plan.
+\end{itemize}
+
+\begin{table*}[!t]\centering\scriptsize
+\caption{Session 1 --- Building the Engine (5 Dec 2026, Night)}\label{tab:s1}
+\rowcolors{2}{white}{paper}
+\begin{tabular}{@{}Lnum Lprop Lver Lout Lown@{}}\ledgerhead
+1 & Exact stratified test (convolution of per-stratum hypergeometrics, exact CMH) instead of CMH $\chi^2$ or permutations. & Unit test vs.\ Fisher with one stratum; R's documented \code{mantelhaen.test} exact example (S=16, $p$=0.03994); brute force (max diff.\ $3\times10^{-17}$); statsmodels asymptotic CMH (same direction; off on small counts). & \stKept. R not run locally; value from R's help page. & Y\\
+2 & Circularity warning: the bench axis reuses the hood; add a verdict-free outcome as sensitivity check. & Fake: H2 (8/58, $p$=0.0026) vs.\ well 7 (4/12, $p$=0.0019), H2 rank 2. Workshop: none vs.\ well B7 (2/10, BH $q$=1). Both shown. & \stTbd\ team agreement on pitching H2 + sensitivity. & M+Y\\
+3 & ``Disappears'' rule: stratified log-OR $<$ 50\% of crude; loss of significance alone = low power. & Confounded-operator unit test; sweep: 0.25 and 0.5 identical on both datasets; 0.75 flips 3 panel pairs; H2 unchanged. & \stFixed\ kept at 0.5, now justified and documented as our convention. & Y\\
+4 & First \code{PARTLY\_SEPARABLE} rule. & Hand inspection: strata with zero events counted as ``no overlap'', making hood look confounded with well. & \stFixed\ bug in AI code; rule now ``both groups present''. & AI+Y\\
+5 & CN blind spot is derived from the hood, hence \code{BY\_CONSTRUCTION}, not a rival explanation. & Logic: a blind spot hides contamination, cannot create it. & \stTbd\ team agreement. & M\\
+6 & Tolerant schema gate: duplicates keep first row, orphans WARN, only missing files/columns block. & Two unit tests; workshop: 3 expected WARNs, no row dropped (740 = 720 + 20; 80 tests; 98 Ct). & \stKept & Y\\
+7 & Runs without control rows become NOT\_VALIDATABLE (were silently VALID). & Code review; case absent from fake data. & \stTbd\ rule agreement. & M\\
+8 & Family cluster = family name shared by $\ge$2 patients with the same target. & Fake: planted 3-patient NM cluster comes first. & \stTbd\ vs.\ brief wording. & M\\
+9 & Replay alarm: $\ge$3 events, $\ge$2$\times$ rest, Fisher $p<0.05$, past data only. & Past-only unit test; null: some alarm in 70\% (fake) / 20\% (workshop) of 200 shuffles; an alarm as early and strong as H2 in 4\%. & \stFixed\ measured; ``go and look'' wording added. & Y\\
+10 & Recommended-check texts (re-extraction, 1:10 dilution, blood cultures after antibiotics). & Not verifiable from data: biology written by the AI. & \stTbd\ biology review. & M\\
+11 & Sequencing-plan details incl.\ ``about half of CSF specimens gave genomes''. & Team brief \S5 and its references. & \stTbd\ check the figure in the paper. & M\\
+12 & Evidence cites real column names; deterministic tie-breaking. & \code{fake\_p09.py}: 100\% identical verdicts after renaming + shuffling (3 seeds). & \stKept & AI+Y\\\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{table*}[!t]\centering\scriptsize
+\caption{Sessions 2--4 --- Workshop Data, Verification Pass, BlackBox Firmware (6 Dec 2026)}\label{tab:s24}
+\rowcolors{2}{white}{paper}
+\begin{tabular}{@{}Lnum Lprop Lver Lout Lown@{}}\ledgerhead
+13 & \code{data/real} is the workshop dataset (10 runs, 80 CSF, fictitious panel), not the challenge files. & Read workbook sheets and notebook; searched the disk. & \stKept\ fact. & M\\
+14 & Long-table adapter to P-00\ldots P-07. & 80 tests, 720 Ct, 20 controls = sheet counts; unit test. & \stKept & M\\
+15 & Gram concordance: a Gram stain supports a target only if morphology matches; discordant gives INCONCLUSIVE. & 3 workshop cases (CSF003, 006, 038) were wrongly CONFIRMED before; two unit tests. & \stTbd\ biology check of the morphology table. & M\\
+16 & Species knowledge in an optional CSV, not in code. & Invariance passes on fake (fallback) and workshop data. & \stTbd\ team decision (stated in limits). & M+Y\\
+17 & Contradicted negatives become NEGATIVE\_LIMITED. & 13 workshop negatives were RELIABLE before; unit test. & \stTbd\ wording for germs outside the panel. & M\\
+18 & HSV1 + Gram-negative diplococci gives INCONCLUSIVE. & Two rows read by hand. & \stTbd\ Q\&A point. & M\\
+19 & Declared run status in any language. & Before: every run ``disagreed''; unit test; RUN08/09 recomputed INVALID. & \stKept & M\\
+20 & Per-run Ct threshold from data when present. & Max detected Ct 39.3 $<$ 40: no verdict change. & \stTbd\ which threshold applies to challenge data. & M\\
+21 & Splash uses the target's well; a generic CP contains all targets. & RUN03-CSF024 next to CP flagged; antibiotics keep it INCONCLUSIVE. & \stTbd\ CP content. & M\\
+22 & \code{tools/verify\_ledger.py}: one reproducible script behind \#1, \#2, \#3, \#9. & Ran on both datasets; brute force independent of the code under test. & \stKept\ evidence. & Y\\
+23 & Replay null false-alarm rate is high; quote the 4\% early-alarm figure. & 200 shuffles, seed 0. & \stTbd\ team decision on pitch wording. & M+Y\\
+24 & ESP32 firmware: UV dose via INA226, sash, check-in, thermal block below 60\,\textdegree C, quarantine state machine. & Compiles (PlatformIO); \textbf{not flashed}. & \stTbd\ bench validation. & Y\\
+25 & Signed (Ed25519~\cite{ed25519}), hash-chained events with declared drops. & 5 unit tests on a Python-generated log: edits, re-hash, wrong key, missing event caught. & \stTbd\ verify a real board capture. & Y+M\\
+26 & Honest limits: lamp current $\neq$ UV-C; commands not authenticated. & Design review. & \stKept & Y+M\\\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{table*}[!t]\centering\scriptsize
+\caption{Sessions 5--6 --- Digital Twin, Dashboard, Pitch Numbers (6 Dec 2026)}\label{tab:s56}
+\rowcolors{2}{white}{paper}
+\begin{tabular}{@{}Lnum Lprop Lver Lout Lown@{}}\ledgerhead
+27 & Lab replay is a view of engine output, not a new analysis. & Totals equal \code{verdicts.csv}; one feed line per alarm and per positive (unit test). & \stKept; caveat on screen (final verdicts shown during replay). & Y\\
+28 & Amplification curves rebuilt from Ct. & Crossing = Ct to $10^{-12}$, single crossing (unit test). & \stFixed\ AI caption implied late curve = contamination (contradicts E1); rewritten. Illustration only. & Y\\
+29 & What-if on weights and thresholds. & Three unit tests (in-memory only, restored on error, no write-back); body weight 0 moves 4 of 7 contamination calls. & \stFixed\ thread-safety flaw: one engine lock now guards all runs. & Y\\
+30 & Merkle inclusion proof per verdict. & For every verdict the proof reproduces the sealed root (unit test). & \stKept & Y\\
+31 & Tamper test on a temporary copy. & Real files untouched; only P-05's hash changes (unit test). & \stKept; per-row, not per-cell, detection. & Y\\
+32 & Lab-log lines placed on runs by id or date. & Read by hand on fake data. & \stTbd\ same-day runs on challenge P-08. & M\\
+33 & ``Alarm on run N, X days before contact tracing'' computed from P-08 or a typed date. & Unit tests; fake: run 5 (day 9), tracing day 24, so 15 days. & \stKept\ with caveats: tracing date planted by us; hindsight in choosing the top suspect. & Y\\
+34 & Pitch numbers computed, not typed. & Every number equals its source (unit test). & \stTbd\ never put our ``8 surprise positives'' under the brief's ``10''. & Y\\
+35 & Replay player state. & Browser test: slider pinned replay to run 1 at fast speed. & \stFixed\ bug in AI code; single source of truth. & Y\\
+36 & One-command \code{demo.py}. & Same verdicts, seal, numbers as \code{run.py}; 46/46 tests pass. & \stKept & Y\\\bottomrule
+\end{tabular}
+\end{table*}
+
+\section{Results}
+\begin{table}[!t]\centering\footnotesize
+\caption{Outcomes of the 36 Real Entries by Work Session}\label{tab:counts}
+\begin{tabular}{@{}lcccc@{}}\toprule
+Session (entries) & Kept & Fixed & To verify & Total\\\midrule
+1 Engine (1--12) & 3 & 3 & 6 & 12\\
+2 Workshop data (13--21) & 3 & 0 & 6 & 9\\
+3 Verification pass (22--23) & 1 & 0 & 1 & 2\\
+4 BlackBox (24--26) & 1 & 0 & 2 & 3\\
+5 Twin and dashboard (27--32) & 3 & 2 & 1 & 6\\
+6 Case in numbers (33--36) & 2 & 1 & 1 & 4\\\midrule
+\textbf{Total} & \textbf{13} & \textbf{6} & \textbf{17} & \textbf{36}\\\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:counts} summarises the register. About one proposal in six (6/36) was wrong or incomplete in a way that
+mattered. These are the \stFixed\ entries; unchecked use of the AI's output would have shipped them:
+\begin{itemize}
+\item \textbf{Code bugs} (\#4, \#35): a stratum-overlap error that created a false confounder, and a UI state bug.
+\item \textbf{Concurrency} (\#29): a global threshold patch that a parallel run could read.
+\item \textbf{Scientific wording} (\#28): a caption contradicting the brief (``late Ct = contamination'').
+\item \textbf{Unquantified detectors} (\#9): an alarm rule whose false-alarm rate (70\% of null histories) was unknown until measured.
+\item \textbf{Unjustified thresholds} (\#3): a cut-off kept but now justified, documented and sensitivity-tested.
+\end{itemize}
+
+Two further corrections were recorded as \stTbd\ because they still need a biologist, even though the code was already fixed:
+\begin{itemize}
+\item the Gram concordance rule (\#15), which removed three wrongly confirmed positives;
+\item the handling of contradicted negatives (\#17).
+\end{itemize}
+
+The 17 open items are mostly biology wording (\#10, \#11, \#15, \#17), team decisions (\#2, \#5, \#16, \#23), hardware
+validation (\#24, \#25), and rules that cannot be tested without the challenge files (\#20, \#32). They are listed openly
+rather than closed silently.
+
+\section{Discussion}
+\subsection{Tests catch code; humans catch meaning}
+Every code-level error (\#4, \#29, \#35) was caught by a test or by inspecting a table. The scientific errors (\#28, E1, E3, E5)
+were caught by reading the brief against the AI's wording. Neither check alone would have been enough.
+
+\subsection{Re-computation beats trust}
+For statistics, the most useful check was an independent re-implementation using integer combinatorics. It agreed with the
+production code to within $3\times10^{-17}$ and exposed the small-count bias of the asymptotic test.
+
+\subsection{Measure the detector, not just the alarm}
+The AI produced an alarm rule that fires early on the simulated case. Only the permutation null showed that some alarm
+appears in 70\% of shuffled histories. That changed how the result is stated: ``go and look'', with a 4\% figure.
+
+\subsection{Hindsight and planted truths}
+The early-warning number depends on a contact-tracing date that we planted in our simulated data, and on a suspect ranked
+with all the data (\#33). The register states both caveats so that the pitch does not overclaim.
+
+\section{Limitations}
+\begin{itemize}
+\item The register records what the team noticed. AI suggestions that were silently accepted inside larger code changes are
+covered only indirectly, by the 46 tests and the invariance test.
+\item 17 entries remain open.
+\item The evaluation data are simulated.
+\item The firmware has not run on hardware.
+\end{itemize}
+
+\section{Conclusion}
+Logging each AI proposal with its verification turned the assistant from a source of plausible text into a source of
+checked claims. Of 36 entries, 13 were kept, 6 were corrected, and 17 are explicitly pending human review. The register is
+part of the deliverable: every entry names a test, a script, a dataset check or a reference that anyone can re-run with
+\code{python -m pytest -q}, \code{python tests/fake\_p09.py fake\_data} and \code{python tools/verify\_ledger.py fake\_data data/real}.
+
+\section*{Acknowledgment}
+Code and documentation were written with the help of Claude Code (Anthropic). This work is not endorsed by the
+BIOCRYPT~1.0 organisers or INSAT. All data are simulated; nothing here is clinical.
+
+\begin{thebibliography}{9}
+\bibitem{repo} ALETHEIA repository, \url{https://github.com/Mayssam-Hergli/Men-b3id-} (file \texttt{AI\_LEDGER.md}), 2026.
+\bibitem{davis2018} N.~M. Davis \emph{et al.}, ``Simple statistical identification and removal of contaminant sequences in marker-gene and metagenomics data,'' \emph{Microbiome}, vol.~6, art.~226, 2018.
+\bibitem{austin2023} G.~I. Austin \emph{et al.}, ``Contamination source modeling with SCRuB improves cancer phenotype prediction from microbiome data,'' \emph{Nat. Biotechnol.}, vol.~41, pp.~1820--1828, 2023.
+\bibitem{mh1959} N.~Mantel and W.~Haenszel, ``Statistical aspects of the analysis of data from retrospective studies of disease,'' \emph{J. Natl. Cancer Inst.}, vol.~22, pp.~719--748, 1959.
+\bibitem{merkle1987} R.~C. Merkle, ``A digital signature based on a conventional encryption function,'' in \emph{Proc. CRYPTO '87}, LNCS~293, 1988, pp.~369--378.
+\bibitem{ed25519} D.~J. Bernstein \emph{et al.}, ``High-speed high-security signatures,'' \emph{J. Cryptogr. Eng.}, vol.~2, pp.~77--89, 2012.
+\end{thebibliography}
+
+\end{document}
