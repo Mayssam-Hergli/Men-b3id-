@@ -6,23 +6,50 @@ For every PCR test, ALETHEIA decides whether a "germ found" is a real infection,
 undecidable. It explains why, with evidence (file · column), and seals inputs and verdicts in a Merkle root
 so nobody can rewrite them afterwards.
 
-## Run it in 3 commands
+## Run it in 1 command
 
 ```bash
 pip install -r requirements.txt
-python run.py <data_folder> outputs        # verdicts.csv + report.html/pdf + all tables
-streamlit run app.py                       # the cockpit (open http://localhost:8501, ?page=4 opens a page directly)
+python demo.py [data_folder]               # everything: verdicts, report, the case in numbers, then the dashboard
+```
+
+Step by step instead:
+
+```bash
+python run.py <data_folder> outputs/<name> # verdicts.csv + report.html/pdf + pitch_numbers.md + all tables
+streamlit run app.py                       # the cockpit; opens on the digital twin (?page=0), ?page=4 opens a page directly
 ```
 
 There's no real data yet? `python synth.py fake_data` builds a synthetic dataset with planted truths.
-Tests: `pytest` (12 tests, ~45 s).
+Tests: `pytest` (46 tests, ~30 s).
+
+## The case in numbers (fake_data: our synthetic story, not a finding)
+
+> **Alarm on run 5, 15 days before the contact tracing.**
+> 118 tests judged, each with evidence · 7 probable contaminations · 10 justified inconclusive · Merkle root on the report.
+
+The brief's sentence *"we would have raised the alarm on run N, X days before the contact tracing"* is computed by
+`engine/replay.py::early_warning`. The contact-tracing date is read from the lab log (P-08) or typed in the app. With no
+date, no number is shown. Every blank of the pitch deck is written to `outputs/<name>/pitch_numbers.md` on each run.
+
+## The demo: 00 · Digital twin (`twin.py`)
+
+The cockpit opens on a digital twin of the lab, driven by the real pipeline output:
+
+| Tab | What it shows |
+|---|---|
+| 🏭 Lab replay | ▶ Play: runs in date order. Samples flow ward → operator → hood → thermocycler → run QC → verdict; the plate of the current run; a control-room feed (QC failures, CN blind spots, positives, lab log, alarms); the alarm monitor (past data only) |
+| 🧪 Follow one sample | One test through 8 stations: reception, CSF lab, setup & plate, amplification (curves rebuilt from Ct), run QC, fingerprint, verdict, and its Merkle proof |
+| 🎛 What-if | Move the weights and thresholds, re-run the verdict engine, see which verdicts move (nothing is saved) |
+| 🔏 Tamper test | Change one Ct in P-05 (pipeline re-runs on a copy) or rewrite one verdict: the Merkle root changes |
 
 ## What you get in `outputs/`
 
 | File | Content |
 |---|---|
 | `verdicts.csv` | **Deliverable L2**: `test_id, technical_validity, final_call, confidence, evidence, justification` |
-| `report.html` / `report.pdf` | Investigation report: conclusion, run audit, suspects before/after stratification, replay, undecidable cases + checks, family cluster + sequencing plan, thresholds, limits, Merkle root |
+| `pitch_numbers.md` / `.json` | Every blank of the pitch deck, filled from this data (alarm run, X days, contaminations, Merkle root) |
+| `report.html` / `report.pdf` | Investigation report (deck design), opening with the case in numbers: conclusion, run audit, suspects before/after stratification, replay, undecidable cases + checks, family cluster + sequencing plan, thresholds, limits, Merkle root |
 | `verdicts_with_axes.csv` | Verdicts + the 4 fingerprint axes, target, Ct, CSF signs |
 | `run_audit.csv` | Recomputed vs declared run status, CP failures, CN signals, CN blind spots |
 | `suspects_*.csv` | Rate tables, pairwise stratification (long + before/after), suspect ranking |

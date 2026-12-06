@@ -102,6 +102,9 @@ ATTENUATION = 0.5             # association "disappears" if stratified log-OR < 
 REPLAY_MIN_EVENTS = 3         # an alarm needs at least this many unexpected positives on the level
 REPLAY_MIN_RATIO = 2.0        # ... a rate at least 2x the rest of the lab
 REPLAY_ALPHA = 0.05           # ... and a one-sided Fisher p below this (past data only)
+# brief §4: 'we would have raised the alarm on run N, X days before the contact tracing'. The contact-tracing date is read
+# from the lab log (P-08) by these words (any language used in the data); it can also be entered by hand in the app.
+CONTACT_TRACING_WORDS = ("contact tracing", "contact-tracing", "traçage", "tracage", "cas contact", "prophylax")
 
 # ---------------- alternative input: ONE long table -> P-0x files (tools/import_long.py) ----------------
 # e.g. the workshop workbook (sheet Donnees_PCR_longues). Left = our logical name, right = source column.

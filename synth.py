@@ -63,6 +63,7 @@ for name, rows in [("P-02_runs", runs), ("P-03_run_controls", ctrl), ("P-04_test
                    ("P-06_samples", samples), ("P-07_csf_lab", csf)]:
     pd.DataFrame(rows).to_csv(f"{out}/{name}.csv", index=False, encoding="utf-8-sig")
 pd.DataFrame([dict(date="2026-10-17", run_id="R07", event="CN signal SP, run invalidated"),
-              dict(date="2026-10-10", run_id=None, event="coffee machine broken")]).to_csv(f"{out}/P-08_lab_log.csv", index=False)
+              dict(date="2026-10-10", run_id=None, event="coffee machine broken"),
+              dict(date="2026-10-28", run_id=None, event="Contact tracing started: 3rd meningococcus in patients with the same family name")]).to_csv(f"{out}/P-08_lab_log.csv", index=False)
 pd.DataFrame([dict(file="all", column="see brief")]).to_csv(f"{out}/P-00_data_dictionary.csv", index=False)
 print("fake data ->", out, len(tests), "tests")

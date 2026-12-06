@@ -1,10 +1,30 @@
 [theme]
-base = "dark"
-primaryColor = "#3987e5"
-backgroundColor = "#0d0d0d"
-secondaryBackgroundColor = "#1a1a19"
-textColor = "#f0efec"
-font = "sans serif"
+# Same identity as the pitch deck: grey paper, navy ink, orange accent, square boxes.
+base = "light"
+primaryColor = "#13355B"
+backgroundColor = "#F1F1F1"
+secondaryBackgroundColor = "#E4E8EE"
+textColor = "#13355B"
+linkColor = "#B54A17"
+font = "Archivo:https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap, Arial Narrow, Arial, sans-serif"
+headingFont = "Archivo, Arial Narrow, Arial, sans-serif"
+headingFontWeights = [900, 900, 800, 800, 700, 700]
+baseRadius = "none"
+buttonRadius = "none"
+borderColor = "#13355B"
+showWidgetBorder = true
+dataframeBorderColor = "#C4CDD9"
+dataframeHeaderBackgroundColor = "#13355B"
+dataframeHeaderTextColor = "#F1F1F1"
+chartCategoricalColors = ["#13355B", "#D9622B", "#23804A", "#7A93B3", "#C62828", "#A07A1C", "#8A8F98"]
+redColor = "#C62828"
+orangeColor = "#D9622B"
+greenColor = "#23804A"
+blueColor = "#13355B"
+
+[theme.sidebar]
+backgroundColor = "#DDE3EC"
+secondaryBackgroundColor = "#F1F1F1"
 
 [server]
 headless = true

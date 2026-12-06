@@ -97,3 +97,49 @@ def family_clusters(R, same_target=True):
         out.append(dict(family=name, table=F[cols].sort_values(C["date"] if C["date"] in F else "test_id").reset_index(drop=True),
                         checks=checks, detected=det))
     return out
+
+
+def pitch_numbers(R, tracing_date=None):
+    """Every number the pitch deck leaves blank, computed from this dataset (nothing typed by hand).
+    tracing_date: optional contact-tracing date when the lab log does not carry it."""
+    from .replay import early_warning
+    V, Q, S, B = R["verdicts"], R["run_audit"], R["stats"], R["big"]
+    vc = V["final_call"].value_counts()
+    y = S["y"].astype(bool).values
+    unexpected_ids = set(S["test_ids"][y])
+    dept = C["dept"]
+    depts = (B[B[C["test"]].isin(unexpected_ids)][dept].dropna().nunique()) if dept in B else None
+    inc = V[V["final_call"] == "INCONCLUSIVE"]
+    has = lambda s: s.fillna("").astype(str).str.strip().ne("")
+    ew = early_warning(R["replay"], S.get("top"), R["data"].get("log"), tracing_date)
+    return dict(
+        tests=len(V), runs=len(Q), positives=int(V["target"].notna().sum()),
+        unexpected_positives=len(unexpected_ids), unexpected_departments=depts,
+        confirmed=int(vc.get("CONFIRMED_POSITIVE", 0)), contamination=int(vc.get("PROBABLE_CONTAMINATION", 0)),
+        inconclusive=int(len(inc)), inconclusive_justified=int((has(inc["justification"]) & has(inc["evidence"])).sum()),
+        with_evidence=int((has(V["evidence"]) & has(V["justification"])).sum()),
+        runs_invalid=int((Q["recomputed"] != "VALID").sum()), runs_disagree=int(Q["disagrees_with_lab"].sum()),
+        blind_spot_runs=int(Q["blind_spot"].sum()), top_suspect=S.get("top"), early=ew,
+        merkle_root=R["seal"]["merkle_root"], sealed_rows=R["seal"]["n_verdicts"], sealed_files=len(R["seal"]["files"]))
+
+
+def pitch_lines(P):
+    """The deck's blanks, filled: (slide, what the slide says, value) rows."""
+    e = P["early"]
+    alarm = (f"run {e['step']} of {e['n_runs']} ({e['run']}), day {e['alarm_day']}: {e['factor']} = {e['level']}"
+             if e["alarm"] else "no alarm crossed the threshold on this data")
+    tracing = (f"day {e['tracing_day']} ({e['tracing_date']:%d %b}), {e['tracing_source']}" if e["tracing_date"] is not None
+               else "not in the data: enter the date to compute the lead")
+    lead = (f"{e['days_before_tracing']} days" if e["days_before_tracing"] is not None else "n/a")
+    return [
+        ("7", "Tests judged, each with evidence", f"{P['with_evidence']} / {P['tests']}"),
+        ("7", "Probable contaminations", str(P["contamination"])),
+        ("7", "Justified inconclusive", f"{P['inconclusive_justified']} / {P['inconclusive']}"),
+        ("7", "ALETHEIA alarm: run [N], day [__]", alarm),
+        ("7", "Contact tracing: day [__]", tracing),
+        ("7", "[X] days of early warning", lead),
+        ("2/9", "Surprise positives (our definition) and departments",
+         f"{P['unexpected_positives']} across {P['unexpected_departments']} departments" if P["unexpected_departments"] is not None else str(P["unexpected_positives"])),
+        ("5", "Verdicts sealed", f"{P['sealed_rows']} verdict rows + {P['sealed_files']} input files"),
+        ("14", "Merkle root", P["merkle_root"]),
+    ]

@@ -7,9 +7,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if ROOT not in sys.path: sys.path.insert(0, ROOT)
 from engine import config as K
 from engine.config import C
-from engine.findings import followups, family_clusters, SEQUENCING_PLAN
+from engine.findings import followups, family_clusters, SEQUENCING_PLAN, pitch_numbers, pitch_lines
 
-CALLS = [("CONFIRMED_POSITIVE", "✚", "critical"), ("PROBABLE_CONTAMINATION", "⚠", "warning"), ("INCONCLUSIVE", "?", "serious"),
+CALLS = [("CONFIRMED_POSITIVE", "✚", "critical"), ("PROBABLE_CONTAMINATION", "▲", "warning"), ("INCONCLUSIVE", "◆", "serious"),
          ("NEGATIVE_LIMITED", "◐", "muted"), ("NEGATIVE_RELIABLE", "✓", "good")]
 ICON = {c: i for c, i, _ in CALLS}
 
@@ -76,27 +76,42 @@ def thresholds():
 
 
 CSS = """
-:root{--bg:#f9f9f7;--surf:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#898781;--line:#e1e0d9;
---good:#0ca30c;--warning:#fab219;--serious:#ec835a;--critical:#d03b3b;--accent:#2a78d6}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#0d0d0d;--surf:#1a1a19;--ink:#f0efec;--ink2:#c3c2b7;--line:#2c2c2a;--accent:#3987e5}}
-:root[data-theme="dark"]{--bg:#0d0d0d;--surf:#1a1a19;--ink:#f0efec;--ink2:#c3c2b7;--line:#2c2c2a;--accent:#3987e5}
-*{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
-main{max-width:1100px;margin:0 auto;padding:24px 16px 64px}
-h1{font-size:1.8rem;margin:.2em 0} h2{font-size:1.2rem;margin:2em 0 .5em;padding-top:.6em;border-top:1px solid var(--line)}
-h3{font-size:1rem;margin:1.2em 0 .4em} .muted{color:var(--muted)} .sim{display:inline-block;border:1px solid var(--critical);color:var(--critical);
-border-radius:999px;padding:1px 10px;font-size:.8rem;font-weight:600}
-.box{background:var(--surf);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:6px;padding:10px 14px;margin:.6em 0}
-.tw{overflow-x:auto;border:1px solid var(--line);border-radius:6px;background:var(--surf)}
+@import url('https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Open+Sans:wght@600;700;800&display=swap');
+:root{--paper:#F1F1F1;--navy:#13355B;--orange:#D9622B;--slate:#DDE3EC;--ink2:#3D5A80;--muted:#6F7884;--line:#B9C4D2;
+--good:#23804A;--warning:#B54A17;--serious:#8C6A12;--critical:#C62828;--label:'Open Sans',Arial,sans-serif}
+*{box-sizing:border-box} body{margin:0;background:var(--paper);color:var(--navy);font:14px/1.55 Archivo,'Arial Narrow',Arial,sans-serif}
+main{max-width:1120px;margin:0 auto;padding:30px 28px 80px}
+.top{display:flex;justify-content:space-between;font:800 11px var(--label);text-transform:uppercase;letter-spacing:.01em}
+h1{font-weight:900;font-size:clamp(44px,7vw,84px);line-height:.88;text-transform:uppercase;letter-spacing:-.025em;margin:.55em 0 .15em}
+.sub{font:800 13px var(--label);text-transform:uppercase;margin:0 0 .4em}
+h2{font-weight:900;font-size:28px;line-height:1;text-transform:uppercase;letter-spacing:-.01em;margin:2.2em 0 .7em;padding-top:.8em;border-top:2px dashed var(--navy)}
+h2 .n{color:var(--orange);margin-right:.35em}
+h3{font:800 12px var(--label);text-transform:uppercase;letter-spacing:.02em;margin:1.5em 0 .5em}
+p{max-width:78ch} .muted{color:var(--ink2)}
+.sim{display:inline-block;border:1.5px solid var(--critical);color:var(--critical);font:800 11px var(--label);text-transform:uppercase;padding:2px 8px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:20px;margin:1.1em 0}
+.stat{border-top:2px dashed var(--navy);padding-top:10px}
+.stat .v{font:800 44px/1 var(--label);letter-spacing:-.03em} .stat .l{font:800 10.5px var(--label);text-transform:uppercase;margin-top:7px}
+.stat.hot .v{color:var(--orange)}
+.box{background:var(--navy);color:var(--paper);padding:14px 18px;margin:.8em 0;line-height:1.5} .box .muted{color:var(--slate)}
+.lead{font-weight:900;font-size:clamp(28px,4.4vw,52px);line-height:.95;text-transform:uppercase;letter-spacing:-.02em;margin:.3em 0}
+.lead em{font-style:normal;color:var(--orange)}
+.tw{overflow-x:auto;border:2px solid var(--navy);margin:.5em 0}
 table{border-collapse:collapse;width:100%;font-size:12.5px;font-variant-numeric:tabular-nums}
-th,td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line);vertical-align:top} th{color:var(--ink2);font-weight:600;background:var(--surf)}
-.bar{display:flex;gap:2px;height:22px;border-radius:4px;overflow:hidden;margin:.4em 0}
-.legend{display:flex;flex-wrap:wrap;gap:6px 16px;color:var(--ink2);font-size:.85rem}.sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px}
-code{font-size:.85em;word-break:break-all} ul{padding-left:1.2em} li{margin:.2em 0}
-@media print{body{background:#fff;color:#000} h2{break-before:auto} .tw{overflow:visible}}
+th{background:var(--navy);color:var(--paper);font:700 10.5px var(--label);text-transform:uppercase;letter-spacing:.02em;text-align:left;padding:7px 8px;vertical-align:bottom}
+td{padding:5px 8px;border-bottom:1px dashed var(--line);vertical-align:top}
+.bar{display:flex;gap:2px;height:28px;margin:.5em 0}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font:700 11px var(--label);text-transform:uppercase}
+.sw{display:inline-block;width:11px;height:11px;margin-right:6px;vertical-align:-1px}
+code{font:12px Consolas,ui-monospace,monospace;word-break:break-all}
+.root{font:700 13px Consolas,ui-monospace,monospace;background:var(--slate);padding:10px 14px;border-left:5px solid var(--orange);word-break:break-all;margin:.6em 0}
+ul,ol{padding-left:1.2em;max-width:85ch} li{margin:.25em 0}
+@media print{@page{size:A4;margin:13mm} body{background:#fff;font-size:12px} main{padding:0}
+ h2{break-after:avoid} .tw{overflow:visible} tr,.stat,.box{break-inside:avoid} .stat .v{font-size:34px}}
 """
 
 
-def build_html(R):
+def build_html(R, tracing_date=None):
     V, Q, S, RP, B = R["verdicts"], R["run_audit"], R["stats"], R["replay"], R["big"]
     now = datetime.datetime.now().strftime("%Y-%m-%d %H:%M")
     n_inv = int((Q["recomputed"] != "VALID").sum()); n_dis = int(Q["disagrees_with_lab"].sum()); n_bs = int(Q["blind_spot"].sum())
@@ -137,48 +152,70 @@ def build_html(R):
         cl_html = "<p class='muted'>No family name shared by two or more patients with a detected target.</p>"
 
     seal = R["seal"]
+    PN = pitch_numbers(R, tracing_date)
+    e = PN["early"]
+    if e["alarm"] and e["days_before_tracing"] is not None:
+        lead = (f"Alarm on run {e['step']}, <em>{e['days_before_tracing']} days</em> before the contact tracing")
+    elif e["alarm"]:
+        lead = f"Alarm on run {e['step']} of {e['n_runs']}: {_e(e['factor'])} = {_e(e['level'])}"
+    else:
+        lead = "No alarm: no factor level stood out on this data"
+    stat = lambda v, l, hot=False: f"<div class='stat{' hot' if hot else ''}'><div class='v'>{v}</div><div class='l'>{l}</div></div>"
+    numbers = ("<div class='stats'>" + stat(PN["tests"], "tests judged, each with evidence")
+               + stat(PN["contamination"], "probable contaminations", True) + stat(PN["inconclusive_justified"], "justified inconclusive")
+               + stat(PN["confirmed"], "confirmed positives") + stat(PN["runs_invalid"], "runs invalid on recomputation")
+               + stat(f"{e['days_before_tracing']} d" if e["days_before_tracing"] is not None else "n/a", "of early warning", True) + "</div>")
+    pitch_tbl = table(pd.DataFrame(pitch_lines(PN), columns=["slide", "what the slide says", "value from this data"]))
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ALETHEIA report</title><style>{CSS}</style></head><body><main>
-<span class="sim">SIMULATED DATA · NOT CLINICAL</span>
-<h1>ALETHEIA · investigation report</h1>
-<p class="muted">BIOCRYPT 1.0 · Project Zero · dataset <code>{_e(os.path.basename(os.path.normpath(R['folder'])))}</code> · generated {now}<br>
-Merkle root of inputs + verdicts: <code>{seal['merkle_root']}</code></p>
+<div class="top"><span>BIOCRYPT 1.0 · Project Zero: The Sterile Lie</span><span>INSAT · Tunis</span></div>
+<h1>ALETHEIA<br>investigation report</h1>
+<p class="sub">A lie detector for lab results: real infection, contamination, or can't tell</p>
+<p><span class="sim">Simulated data · not clinical</span></p>
+<p class="muted">Dataset <code>{_e(os.path.basename(os.path.normpath(R['folder'])))}</code> · generated {now}</p>
+<div class="root">Merkle root of inputs + verdicts: {seal['merkle_root']}</div>
 
-<h2>1. Conclusion</h2><ul>{''.join(f'<li>{_e(c)}</li>' for c in concl)}</ul>
+<h2><span class="n">00</span>The case in numbers</h2>
+<p class="lead">{lead}</p>
+<p class="muted">{_e(RP['headline'])}{(' Contact tracing date: ' + _e(e['tracing_source']) + '.') if e['tracing_source'] else ''}</p>
+{numbers}
+<h3>The pitch deck's blanks, filled from this data</h3>{pitch_tbl}
 
-<h2>2. Verdicts</h2>{verdict_bar(V)}
+<h2><span class="n">01</span>Conclusion</h2><ul>{''.join(f'<li>{_e(c)}</li>' for c in concl)}</ul>
+
+<h2><span class="n">02</span>Verdicts</h2>{verdict_bar(V)}
 {table(pd.crosstab(V['technical_validity'], V['final_call']).reset_index())}
 
-<h2>3. Run and control audit</h2>
+<h2><span class="n">03</span>Run and control audit</h2>
 <p>Status recomputed from controls: every CP target must be detected, no CN target may be detected (IC is not judged on controls).
 The lab's declared status is a decision, not a truth. A clean CN proves only that its own hood stayed clean.</p>
 {table(audit, acols)}
 
-<h2>4. Suspects: association, then stratification</h2>
-<div class="box">{_e(S['headline'])}<br><span class="muted">{_e(S['sensitivity'])}</span></div>
+<h2><span class="n">04</span>Suspects: association, then stratification</h2>
+<div class="box"><b>Top suspect.</b> {_e(S['headline'])}<br><span class="muted">{_e(S['sensitivity'])}</span></div>
 {table(S['suspects'], ['factor', 'level', 'unexpected', 'n', 'rate', 'rate_rest', 'p_enrich', 'q_bh', 'label', 'interpretation', 'caveat'])}
 <h3>Top suspect before / after controlling for each other factor</h3>
 <p class="muted">Before = crude one-sided Fisher test and odds ratio. After = exact stratified test (exact Cochran-Mantel-Haenszel) and Mantel-Haenszel OR.
 “within” lists unexpected/tests for the suspect level vs the rest inside each stratum.</p>{ba_tbl}
 
-<h2>5. Replay (early warning)</h2><div class="box">{_e(RP['headline'])}</div>
+<h2><span class="n">05</span>Replay (early warning)</h2><div class="box">{_e(RP['headline'])}</div>
 {table(RP['alarms'], ['factor', 'level', 'step', 'run', 'date', 'unexpected', 'n', 'ratio', 'p'] if len(RP['alarms']) else None)}
 
-<h2>6. Positive tests and their fingerprint</h2>
+<h2><span class="n">06</span>Positive tests and their fingerprint</h2>
 {table(pos, ['test_id', C['run'], C['hood'], C['well'], 'target', 'ct_min', 'n_signs', 'ax_trace', 'ax_splash', 'ax_body', 'ax_bench', 'contamination_score', 'final_call', 'confidence', 'justification'])}
 
-<h2>7. Undecidable and limited cases: what to check</h2>
+<h2><span class="n">07</span>Undecidable and limited cases: what to check</h2>
 {table(fu)}
 
-<h2>8. Family cluster</h2>{cl_html}
+<h2><span class="n">08</span>Family cluster</h2>{cl_html}
 
-<h2>9. Our rules and thresholds</h2>{thresholds()}
+<h2><span class="n">09</span>Our rules and thresholds</h2>{thresholds()}
 
-<h2>10. Limits</h2><ul>{''.join(f'<li>{_e(x)}</li>' for x in LIMITS)}</ul>
+<h2><span class="n">10</span>Limits</h2><ul>{''.join(f'<li>{_e(x)}</li>' for x in LIMITS)}</ul>
 
-<h2>11. Seal</h2><p>SHA-256 of every input file and every verdict row, combined in a Merkle tree. Any change to a Ct, a file or a verdict changes the root.</p>
+<h2><span class="n">11</span>Seal</h2><p>SHA-256 of every input file and every verdict row, combined in a Merkle tree. Any change to a Ct, a file or a verdict changes the root.</p>
 {table(pd.DataFrame([(os.path.basename(p), h) for p, h in seal['files'].items()], columns=['file', 'sha256']))}
-<p>Merkle root: <code>{seal['merkle_root']}</code> ({seal['n_verdicts']} verdict rows)</p>
+<div class="root">Merkle root: {seal['merkle_root']} ({seal['n_verdicts']} verdict rows)</div>
 </main></body></html>"""
 
 
@@ -188,10 +225,10 @@ def _browser():
         if p and os.path.exists(p): return p
 
 
-def write_report(R, out="outputs", pdf=True):
+def write_report(R, out="outputs", pdf=True, tracing_date=None):
     os.makedirs(out, exist_ok=True)
     path = os.path.abspath(os.path.join(out, "report.html"))
-    open(path, "w", encoding="utf-8").write(build_html(R))
+    open(path, "w", encoding="utf-8").write(build_html(R, tracing_date))
     b = _browser() if pdf else None
     if b:
         try:
