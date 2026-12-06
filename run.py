@@ -24,6 +24,13 @@ def main(folder, out="outputs"):
             R["stats"][k].to_csv(f"{out}/suspects_{k}.csv", index=False)
         R["replay"]["timeline"].to_csv(f"{out}/replay_timeline.csv", index=False)
         R["replay"]["alarms"].to_csv(f"{out}/replay_alarms.csv", index=False)
+        from engine.findings import pitch_numbers, pitch_lines
+        P = pitch_numbers(R)
+        json.dump(P, open(f"{out}/pitch_numbers.json", "w", encoding="utf-8"), indent=1, default=str, ensure_ascii=False)
+        with open(f"{out}/pitch_numbers.md", "w", encoding="utf-8") as f:
+            f.write(f"# Pitch numbers ({os.path.basename(os.path.normpath(folder))}, simulated data, not clinical)\n\n"
+                    "| slide | what the slide says | value from this data |\n|---|---|---|\n")
+            f.writelines(f"| {s} | {w} | {v} |\n" for s, w, v in pitch_lines(P))
         try:
             from report.export import write_report
             print("Report:", write_report(R, out))

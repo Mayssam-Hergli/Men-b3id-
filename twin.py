@@ -17,6 +17,8 @@ from engine.config import (C, CT_MAX, W, SPLASH_DIST, SPLASH_MIN_DELTA_CT, WBC_H
                            LOW_SUPPORT_FRAC, FILE_LABEL)
 from engine.rules import _pos, clinical, gram_check, read_gram, detected_targets
 from engine.seal import merkle, _h
+from engine.findings import pitch_numbers
+from engine.replay import contact_tracing_date
 from ui_style import (SURF, PAGE, INK, INK2, MUTED, GRID, AXIS, CAT, STATUS, CALL, SYMBOL, PAPER, NAVY, ORANGE, SLATE,
                       layout, tile, badge, call_badge)
 
@@ -249,16 +251,18 @@ def lab_replay(R, VB, hood_col):
     order, N, ss = M["order"], len(M["order"]), st.session_state
     if not N:
         st.info("No run to replay."); return
-    ss.setdefault("tw_step", 1); ss.setdefault("tw_play", False); ss.setdefault("tw_last", 0.0)
-    ss["tw_step"] = min(max(int(ss["tw_step"]), 1), N)
+    # tw_pos is the ONLY source of truth for the current run. The slider below is keyed by the position itself, so a slow
+    # render can never send a stale slider value back and drag the player to an older run.
+    ss.setdefault("tw_pos", 1); ss.setdefault("tw_play", False); ss.setdefault("tw_last", 0.0)
+    ss["tw_pos"] = min(max(int(ss["tw_pos"]), 1), N)
 
     def toggle():
         ss["tw_play"] = not ss["tw_play"]
-        if ss["tw_play"] and ss["tw_step"] >= N: ss["tw_step"] = 1
+        if ss["tw_play"] and ss["tw_pos"] >= N: ss["tw_pos"] = 1
         ss["tw_last"] = time.time()
 
     def restart():
-        ss["tw_step"], ss["tw_play"], ss["tw_last"] = 1, False, time.time()
+        ss["tw_pos"], ss["tw_play"], ss["tw_last"] = 1, False, time.time()
 
     c1, c2, c3, c4 = st.columns([1.1, 1.1, 2, 5])
     c1.button("Pause" if ss["tw_play"] else "Play the lab", on_click=toggle, type="primary", width="stretch")
@@ -271,14 +275,18 @@ def lab_replay(R, VB, hood_col):
     def room():
         if ss["tw_play"] and time.time() - ss["tw_last"] >= SPEED[speed] * .8:
             ss["tw_last"] = time.time()
-            if ss["tw_step"] < N:
-                ss["tw_step"] += 1
-            if ss["tw_step"] >= N:
+            if ss["tw_pos"] < N:
+                ss["tw_pos"] += 1
+            if ss["tw_pos"] >= N:
                 ss["tw_play"] = False
                 st.rerun()                                  # full rerun: stop the clock
-        k = st.select_slider("Run", options=list(range(1, N + 1)), key="tw_step",
+        k = st.select_slider("Run", options=list(range(1, N + 1)), value=ss["tw_pos"], key=f"tw_slider_{ss['tw_pos']}",
                              format_func=lambda i: f"{order['run'].iloc[i - 1]} · {pd.to_datetime(order['date'].iloc[i - 1]):%d %b}"
                              if pd.notna(order["date"].iloc[i - 1]) else order["run"].iloc[i - 1])
+        if k != ss["tw_pos"]:                               # the user dragged the slider: they take over, the player stops
+            ss["tw_pos"], was_playing = k, ss["tw_play"]
+            ss["tw_play"] = False
+            if was_playing: st.rerun()
         run = order["run"].iloc[k - 1]
         F, Vk = M["F"], VB[M["F"]["step"].values <= k]
         A = R["replay"]["alarms"]; Ak = A[A["step"] <= k] if len(A) else A
@@ -342,6 +350,14 @@ def monitor(R, M, k):
         fig.add_vline(x=s0, line=dict(color=STATUS["critical"], width=2, dash="dash"))
         fig.add_annotation(x=s0, y=1, yref="paper", yanchor="bottom", text="ALARM", showarrow=False, font=dict(color=STATUS["critical"]))
     fig.add_vrect(x0=k - .5, x1=k + .5, fillcolor=CAT[0], opacity=.08, line_width=0)
+    td = tracing_date(R)
+    if td is not None:                                   # between the last run on/before that date and the next one
+        dates = pd.to_datetime(M["order"]["date"])
+        xt = int((dates <= td).sum()) + .5
+        if xt <= k + .5:
+            fig.add_vline(x=xt, line=dict(color=NAVY, width=2, dash="dot"))
+            fig.add_annotation(x=xt, y=1, yref="paper", yanchor="bottom", text="CONTACT TRACING", showarrow=False, font=dict(color=NAVY),
+                               xanchor="right" if xt > len(M["order"]) - 1 else "center")
     ymax = max(float(np.nanmax(t[["rate", "rate_rest"]].values)) if len(t) else .1, .1) * 1.15
     st.plotly_chart(layout(fig, 270, yaxis_tickformat=".0%", yaxis_range=[0, ymax], margin=dict(l=50, r=10, t=20, b=40),
                            xaxis=dict(tickvals=x_all, ticktext=labels, range=[.5, len(x_all) + .5]), legend=dict(orientation="h", y=1.18)),
@@ -741,6 +757,42 @@ def run_tampered(R, folder, tid, target, new_ct):
         shutil.rmtree(tmp, ignore_errors=True)
 
 
+# ====================================================================== the case in numbers (the deck's blanks)
+def tracing_date(R):
+    """Contact-tracing date: typed by hand in the app wins, else the lab log (P-08), else None."""
+    typed = st.session_state.get("tw_tracing")
+    if typed: return pd.Timestamp(typed)
+    return contact_tracing_date(R["data"].get("log"))[0]
+
+
+def case_in_numbers(R):
+    log_date, _ = contact_tracing_date(R["data"].get("log"))
+    P = pitch_numbers(R, st.session_state.get("tw_tracing"))
+    e = P["early"]
+    if e["alarm"] and e["days_before_tracing"] is not None:
+        lead = f"Alarm on run {e['step']}, <em>{e['days_before_tracing']} days</em> before the contact tracing"
+    elif e["alarm"]:
+        lead = f"Alarm on run {e['step']} of {e['n_runs']}: {esc(e['factor'])} = {esc(e['level'])}"
+    else:
+        lead = "No alarm: no factor level stood out on this data"
+    st.markdown(f'<p class="lead">{lead}</p>', unsafe_allow_html=True)
+    t = st.columns(6)
+    tile(t[0], P["tests"], "tests judged, each with evidence")
+    tile(t[1], P["contamination"], "probable contaminations")
+    tile(t[2], P["inconclusive_justified"], "justified inconclusive")
+    tile(t[3], P["confirmed"], "confirmed positives")
+    tile(t[4], P["runs_invalid"], "runs invalid on recomputation")
+    tile(t[5], f"{e['days_before_tracing']} d" if e["days_before_tracing"] is not None else "n/a", "of early warning")
+    note = (f"Alarm: run {e['step']}/{e['n_runs']} ({esc(e['run'])}), day {e['alarm_day']}, {esc(e['factor'])} = {esc(e['level'])}. "
+            if e["alarm"] else "No replay alarm. ")
+    note += (f"Contact tracing: day {e['tracing_day']}, {esc(e['tracing_source'])}." if e["tracing_date"] is not None
+             else "Contact-tracing date: not in the lab log.")
+    st.caption(note + " Merkle root " + P["merkle_root"][:16] + "…")
+    if log_date is None:
+        with st.expander("Contact-tracing date not in the lab log? Enter it to compute the early warning"):
+            st.date_input("Contact tracing started on", value=None, key="tw_tracing", format="YYYY-MM-DD")
+
+
 # ====================================================================== page
 CHAIN = [("Plate", 4), ("Run QC", 3), ("Fingerprint", 5), ("Verdicts", 2), ("Suspects", 6), ("Replay", 7), ("Evidence", 8), ("Seal", 10)]
 
@@ -751,6 +803,7 @@ def render(R, VB, hood_col, folder, pages):
                 unsafe_allow_html=True)
     st.caption("Samples flow from the wards through setup hoods and thermocyclers. ALETHEIA audits each run, fingerprints every positive, "
                "raises alarms on past data only, and seals the result. It warns; the technician decides.")
+    case_in_numbers(R)
     st.markdown("##### Open a detailed page")
     cols = st.columns(len(CHAIN))
     for col, (lab, p) in zip(cols, CHAIN):

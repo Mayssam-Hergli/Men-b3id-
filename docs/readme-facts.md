@@ -3,7 +3,7 @@
 The root `README.md` uses **only** the facts in this table. Each row gives the value, how to reproduce it, and its label.
 Re-run the commands after any engine change and update the value here **before** the README.
 
-Base: branch `streamlit-digital-twin` at `b7c6f8f`. Runs on Windows 11, Python 3.13.14, 6 Dec 2026.
+Base: branch `streamlit-digital-twin` at `b7c6f8f`, then re-run after merging `main` at `4941392` (rows M1–M4 override earlier values). App captures were taken at `b7c6f8f`. Runs on Windows 11, Python 3.13.14, 6 Dec 2026.
 
 **Labels.** `SIMULATED-OURS`: `fake_data/`, built by `synth.py` (seed 7) with planted truths.
 `SIMULATED-WORKSHOP`: the organisers' workshop dataset (Formation 3, panel "MEningo-8 (panel fictif)"), stored in `data/real/`
@@ -78,6 +78,15 @@ not re-run for this README.
 | X8 | Reference citations | Davis 2018, Austin 2023, Zanella 2021 | brief §9 | DOC |
 | L1 | AI ledger | 32 real entries (+5 format examples); status mix ✅/🔧/⏳ per row | `AI_LEDGER.md` | DOC |
 | G1 | Commits | 18 on `streamlit-digital-twin`: 13 by Mayssam Hergli, 5 by ymhamdi; 13 carry `Co-Authored-By: Claude` | `git shortlog -sne`, `git log --format=%b \| grep -ci co-authored-by: claude` | DOC |
+
+## After merging main (4941392)
+
+| # | Fact | Value | Source | Label |
+|---|---|---|---|---|
+| M1 | Tests | **46 passed** in 28.45 s | `python -m pytest -q` | CODE |
+| M2 | Merkle root (fake) | `012cab2ba69f11a587a891b9a551774d2e1927662987b71f21e6f4f218bd247f` (lab log gained a contact-tracing line); verdict counts, top suspect and replay unchanged | `python run.py fake_data outputs/fake` | SIMULATED-OURS |
+| M3 | Early warning (fake) | alarm run 5 of 12, day 9; contact tracing day 24 (28 Oct) from our simulated P-08; **15 days** | `outputs/fake/pitch_numbers.md` | SIMULATED-OURS |
+| M4 | Commits / Claude trailers | from `git rev-list --count HEAD` and `git log --format=%b \| grep -ci co-authored-by: claude` at merge time | git | DOC |
 
 ## Kept out of the README, and why
 

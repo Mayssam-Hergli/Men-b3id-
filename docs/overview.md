@@ -7,7 +7,7 @@ The root [README](../README.md) is the short front page; every number it shows i
 > 1. The folder `data/real/` holds the organisers' **simulated workshop dataset** (Formation 3, panel "MEningo-8 (panel fictif)"),
 >    not real patient data and not the challenge P-01…P-08 files (AI_LEDGER #13). Since commit `e4d8227` its files are **tracked** in this public repo,
 >    so the sentence "`data/real/` is git-ignored" below no longer holds: the `.gitignore` rule exists, but these files are tracked anyway.
-> 2. The test count is now **43** (`python -m pytest -q`, 25 s), not 12.
+> 2. The test count is now **46** (`python -m pytest -q`, ~30 s), not 12. Since 6 Dec, `python demo.py` runs everything in one command, and each run writes `pitch_numbers.md` (see the root README).
 
 ## The demo: ⓪ Digital twin (`twin.py`)
 

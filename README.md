@@ -16,9 +16,9 @@ A lie detector for PCR results. For every test, ALETHEIA says whether a "germ fo
 
 <div align="center">
 
-**118** simulated tests, each with a verdict and its evidence · **4** independent clues per positive · hood alarm at **run 5 of 12**¹ · **0** hard-coded IDs: same verdicts after renaming everything · **43** automated tests passing
+**118** simulated tests, each with a verdict and its evidence · **4** independent clues per positive · hood alarm at **run 5 of 12**¹ · **0** hard-coded IDs: same verdicts after renaming everything · **46** automated tests passing
 
-<sub>¹ On our simulated data, 14 days before the last unexpected positive. In 200 shuffled histories an alarm this early and this strong came up in <b>4 %</b>; <i>some</i> alarm came up in <b>70 %</b>. So an alarm means "go and look", not proof. Every number on this page has a source in <a href="docs/readme-facts.md">docs/readme-facts.md</a>.</sub>
+<sub>¹ On our simulated data: 15 days before the contact tracing written in our simulated lab log, 14 days before the last unexpected positive. In 200 shuffled histories an alarm this early and this strong came up in <b>4 %</b>; <i>some</i> alarm came up in <b>70 %</b>. So an alarm means "go and look", not proof. Every number on this page has a source in <a href="docs/readme-facts.md">docs/readme-facts.md</a>.</sub>
 
 </div>
 
@@ -142,7 +142,7 @@ The right-hand result matters as much as the left: on data with no planted culpr
 | Simulated data | Result |
 |---|---|
 | First alarm on hood H2 | after **run 5 of 12** (R05): 4/19 unexpected so far, none elsewhere, p = 0.0199 |
-| Lead | **14 days** before the last unexpected positive; 3 came after the alarm |
+| Lead | **15 days** before the contact tracing in our simulated lab log (day 9 vs day 24); **14 days** before the last unexpected positive; 3 came after the alarm |
 | Chance of an alarm this early and strong | **4 %** (8 of 200 shuffled histories) |
 | Chance of *some* alarm at *some* point | **70 %** (141 of 200), so one alarm alone means little |
 
@@ -152,7 +152,7 @@ The workshop data raises no alarm at any point. Figures: [`tools/verify_ledger.p
 
 ## 06 · One root. Edit a Ct, it breaks.
 
-<p align="center"><img src="assets/readme/diagram-seal.svg" width="100%" alt="Merkle seal: 9 input files and 118 verdict rows, each hashed with SHA-256, folded into one Merkle root a8a0954b…ff5536a1 printed on the report; an edited Ct, a deleted row or a rewritten verdict changes the root"></p>
+<p align="center"><img src="assets/readme/diagram-seal.svg" width="100%" alt="Merkle seal: 9 input files and 118 verdict rows, each hashed with SHA-256, folded into one Merkle root 012cab2b…18bd247f printed on the report; an edited Ct, a deleted row or a rewritten verdict changes the root"></p>
 
 <table>
 <tr>
@@ -164,6 +164,8 @@ The workshop data raises no alarm at any point. Figures: [`tools/verify_ledger.p
 - The root changed: "ROOT CHANGED: THE SEAL EXPOSES THE EDIT".
 - Only `P-05_ct_results.csv` shows "hash changed".
 - T002 moved from `CONFIRMED_POSITIVE` to `NEGATIVE_LIMITED`: its CSF still shows bacteria, so the negative is flagged.
+
+<sub>This capture predates the contact-tracing line added to the simulated lab log on 6 Dec; the sealed root is now <code>012cab2b…</code>. The behaviour is the same.</sub>
 
 Every verdict also has its own Merkle proof, replayed from its leaf to the root in "Follow one sample".
 
@@ -243,18 +245,20 @@ Module by module, and every output file: [docs/overview.md](docs/overview.md).
 
 Python 3 and a terminal (tested with Python 3.13 only). Every line below ran on 6 Dec 2026 on Windows 11.
 
+One command does it all (teammates' `demo.py`: pipeline, report, the case in numbers, then the dashboard; not re-run for this README): `python demo.py fake_data`. Step by step:
+
 ```bash
 git clone https://github.com/Mayssam-Hergli/Men-b3id-.git aletheia
 cd aletheia
 pip install -r requirements.txt
 python synth.py fake_data                 # builds the simulated dataset: 118 tests, planted truths
-python run.py fake_data outputs           # verdicts.csv, report.html/.pdf and every table in outputs/
+python run.py fake_data outputs/fake      # verdicts.csv, report.html/.pdf, pitch_numbers.md and every table
 streamlit run app.py                      # the cockpit, on http://localhost:8501
 ```
 
-`run.py` prints the run audit, the verdict counts, the top suspect, the replay and the Merkle root (`a8a0954b…ff5536a1` on `fake_data`). The PDF report needs Chrome or Edge installed.
+`run.py` prints the run audit, the verdict counts, the top suspect, the replay and the Merkle root (`012cab2b…18bd247f` on `fake_data`). The PDF report needs Chrome or Edge installed.
 
-**Tests:** `python -m pytest -q` → **43 passed** in about 25 s. The renaming test alone: `python tests/fake_p09.py fake_data` → "FAKE P-09 PASSED".
+**Tests:** `python -m pytest -q` → **46 passed** in about 30 s. The renaming test alone: `python tests/fake_p09.py fake_data` → "FAKE P-09 PASSED".
 
 ### Try it in 5 minutes
 
@@ -300,7 +304,7 @@ Conclusion, verdicts, run audit, suspects before and after stratification, repla
 | `data/real/` (80 tests, 10 runs) | **The organisers' simulated workshop dataset** (Formation 3, panel "MEningo-8 (panel fictif)"), despite the folder name. It is not real patient data, and not the challenge files. |
 | The brief's scenario (12 runs, contact tracing, family name) | The story of the organisers' challenge files. Those files are **not in this repo**, and no figure on this page comes from them. |
 | Amplification curves | **Illustration**, rebuilt from Ct. The data holds Ct, not fluorescence. |
-| "14 days before" | Before the **last unexpected positive**, on simulated data. Not before a contact tracing. |
+| "15 days before the contact tracing" | The contact-tracing date comes from a line **we wrote** into our simulated lab log (P-08), or from a date typed in the app. With no date, no number is shown. |
 | Thresholds (IC 3·MAD, CSF norms, weights, 0.40 / 0.55, alarm rule) | **Our rules**, each listed in `engine/config.py` and in the report, not a kit's or a guideline's. |
 | BlackBox | Firmware **compiles** (AI_LEDGER #24); **not flashed**; verifier tested on a generated log. |
 | National or hospital statistics | **None.** This page uses no Tunisian health statistic. |
@@ -324,7 +328,7 @@ Conclusion, verdicts, run audit, suspects before and after stratification, repla
 - **Data:** the workshop workbook and notebook are by the BIOCRYPT 1.0 organisers (Formation 3). `fake_data` is ours.
 - **Python:** pandas, NumPy, SciPy, Streamlit, Plotly, NetworkX, pyvis, openpyxl, pytest ([`requirements.txt`](requirements.txt)). statsmodels is used only by `tools/verify_ledger.py`.
 - **Firmware:** PlatformIO, Arduino-ESP32, and the libraries INA226, OneWire, DallasTemperature, Adafruit SSD1306 and GFX, PubSubClient, ArduinoJson, and rweather/Crypto ([`platformio.ini`](blackbox/firmware/platformio.ini)).
-- **AI use:** code and docs were written with the help of **Claude Code** (Anthropic). 13 of the 18 commits carry a `Co-Authored-By: Claude` trailer, and this README was drafted with it too. Every AI claim is logged with how it was verified in [AI_LEDGER.md](AI_LEDGER.md) (32 entries). Every image here is a capture of this project's own app and report, or a diagram drawn for this page; none is AI-generated.
+- **AI use:** code and docs were written with the help of **Claude Code** (Anthropic). 19 of the 27 commits carry a `Co-Authored-By: Claude` trailer, and this README was drafted with it too. Every AI claim is logged with how it was verified in [AI_LEDGER.md](AI_LEDGER.md) (32 entries). Every image here is a capture of this project's own app and report, or a diagram drawn for this page; none is AI-generated.
 
 This project is not endorsed by the BIOCRYPT 1.0 organisers or INSAT.
 
@@ -342,6 +346,7 @@ Mohamed Amine Aissaoui · Mayssam Hergli · Youssef El Mhamdi
 | [AI_LEDGER.md](AI_LEDGER.md) | Every AI suggestion, how it was verified, and its status |
 | [blackbox/README.md](blackbox/README.md) | BlackBox wiring, build, MQTT topics, event format, limits |
 | [context/ALETHEIA_Team_Brief.pdf](context/ALETHEIA_Team_Brief.pdf) | The case, the jury's scoring, the plan, the references |
+| [docs/index.html](docs/index.html) · [docs/ALETHEIA_pitch.pdf](docs/ALETHEIA_pitch.pdf) | The interactive pitch deck and its PDF |
 | [docs/readme-facts.md](docs/readme-facts.md) | The source of every number on this page |
 
 ## Layout
@@ -351,14 +356,14 @@ Mohamed Amine Aissaoui · Mayssam Hergli · Youssef El Mhamdi
 ├── app.py · twin.py · ui_style.py   # Streamlit cockpit (11 pages) and its digital twin (page 00)
 ├── engine/            # config (all names + thresholds), load, qc, rules, stats, replay, findings, seal, pipeline
 ├── report/            # export.py: HTML + PDF investigation report
-├── tests/             # pytest suite (43 tests) and fake_p09.py, the renaming test
+├── tests/             # pytest suite (46 tests) and fake_p09.py, the renaming test
 ├── tools/             # import_long.py (long table -> P-0x), verify_ledger.py (ledger cross-checks)
 ├── reference/         # targets_reference.csv: optional species knowledge, no names in code
 ├── data/real/         # the organisers' simulated workshop dataset + converted P-00 … P-07
 ├── blackbox/          # ESP32 firmware (PlatformIO) and the event verifier
 ├── context/           # the team brief (PDF)
-├── docs/              # overview.md, readme-facts.md
+├── docs/              # overview.md, readme-facts.md, the pitch deck (index.html + PDF)
 ├── assets/readme/     # the images on this page
-├── run.py · synth.py · recon.py     # pipeline CLI, simulated-data builder, column recon
+├── demo.py · run.py · synth.py · recon.py   # one-command demo, pipeline CLI, simulated-data builder, column recon
 └── AI_LEDGER.md
 ```

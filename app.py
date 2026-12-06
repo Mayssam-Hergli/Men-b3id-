@@ -426,7 +426,7 @@ elif page == PAGES[10]:
     st.markdown("#### Investigation report")
     try:
         from report.export import build_html
-        html = build_html(R)
+        html = build_html(R, st.session_state.get("tw_tracing"))
         st.download_button("Download report.html", html.encode("utf-8"), "aletheia_report.html", "text/html", type="primary")
         with st.expander("Preview"):
             components.html(html, height=700, scrolling=True)
