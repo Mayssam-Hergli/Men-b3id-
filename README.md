@@ -4,18 +4,15 @@
 
 ### Never trust a Ct. Always verify.
 
-A lie detector for PCR results. For every test, ALETHEIA says whether a "germ found" is a real infection, a lab contamination, or can't be decided.<br>
-It shows why, file by file and column by column. Then it seals inputs and verdicts in one Merkle root, so nobody can rewrite them afterwards.
+A lie detector for PCR results. For every test, ALETHEIA says whether a "germ found" is a real infection, a lab contamination, or can't be decided. It shows why, file by file and column by column. Then it seals inputs and verdicts in one Merkle root, so nobody can rewrite them afterwards.
 
-**BIOCRYPT 1.0 · Project Zero: *The Sterile Lie* · INSAT · Tunis**
+**BIOCRYPT 1.0 · Project Zero: *The Sterile Lie* · INSAT · Tunis** · all data simulated, nothing clinical
 
 [Quick start](#quick-start) · [Try it in 5 minutes](#try-it-in-5-minutes) · [Labelled honestly](#labelled-honestly) · [Technical overview](docs/overview.md) · [AI ledger](AI_LEDGER.md) · [Credits and AI use](#credits-and-ai-use)
 
-**All data are simulated. Nothing here is clinical.**
-
 </div>
 
-![The digital twin of the PCR lab stopped at run 5 of 12: samples flow from the wards through operators, setup hoods and thermocyclers to a verdict; the hood H2 box is red with "ALARM · H2", and the control-room feed reads "ALARM hood = H2: 4/19 unexpected so far, none elsewhere, p=0.0199. Go and look."](assets/readme/hero.jpg)
+![The digital twin of the PCR lab (simulated data) stopped at run 5 of 12: samples flow from the wards through operators, setup hoods and thermocyclers to a verdict; the hood H2 box is red with "ALARM · H2", and the control-room feed reads "ALARM hood = H2: 4/19 unexpected so far, none elsewhere, p=0.0199. Go and look."](assets/readme/hero.jpg)
 
 <div align="center">
 
