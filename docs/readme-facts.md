@@ -73,6 +73,9 @@ not re-run for this README.
 | W8 | Before/after on screen (workshop) | operator controlled for cycler: OR 1.1 · p 0.563 → OR 1.2 · p 0.515, "NO_CRUDE_ASSOCIATION" | app capture `suspects-workshop.jpg` | SIMULATED-WORKSHOP |
 | Q1 | Quick start commands | all ran: `pip install -r requirements.txt`, `synth.py`, `run.py` (both datasets), `streamlit run app.py`, `pytest`, `fake_p09.py`, `recon.py data/real`, `tools/import_long.py` (to a temp folder), `tools/verify_ledger.py` | 6 Dec 2026, Windows 11, Python 3.13.14 | CODE |
 | Q2 | PDF report | `report/export.py` prints the PDF with headless Chrome or Edge if one is found | `report/export.py` l.186–198 | CODE |
+| X6 | Alarm rule | ≥ 3 unexpected positives, ≥ 2× the rest of the lab, one-sided Fisher p < 0.05, past runs only | `engine/config.py` `REPLAY_MIN_EVENTS`, `REPLAY_MIN_RATIO`, `REPLAY_ALPHA` | CODE |
+| X7 | IC rule | late if > run median + 3·MAD (`IC_K_MAD = 3.0`), our rule; the kit sets none (brief §03/§07) | `engine/config.py` | CODE |
+| X8 | Reference citations | Davis 2018, Austin 2023, Zanella 2021 | brief §9 | DOC |
 | L1 | AI ledger | 32 real entries (+5 format examples); status mix ✅/🔧/⏳ per row | `AI_LEDGER.md` | DOC |
 | G1 | Commits | 18 on `streamlit-digital-twin`: 13 by Mayssam Hergli, 5 by ymhamdi; 13 carry `Co-Authored-By: Claude` | `git shortlog -sne`, `git log --format=%b \| grep -ci co-authored-by: claude` | DOC |
 

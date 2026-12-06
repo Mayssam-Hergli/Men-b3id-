@@ -127,7 +127,7 @@ Simulated data: 1 run recomputed INVALID (the lab agreed), CN blind spot on 6 of
 - **PERSISTS:** still enriched inside the strata. **DISAPPEARS:** the other factor explains it. **NOT_SEPARABLE:** the data cannot tell them apart.
 - On simulated data, hood H2 is a **robust association**: it survives every other factor. We never write "cause".
 - **Sensitivity check:** with an outcome that ignores our verdicts (CSF signs only), the top suspect becomes well 7, and H2 stays robust at rank 2. Both are shown.
-- The exact test matches an independent brute-force enumeration to 3e-17 ([`tools/verify_ledger.py`](tools/verify_ledger.py)).
+- The exact test matches an independent brute-force enumeration to 2.8e-17 ([`tools/verify_ledger.py`](tools/verify_ledger.py)).
 
 The right-hand result matters as much as the left: on data with no planted culprit, ALETHEIA names none.
 
