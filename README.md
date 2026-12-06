@@ -328,7 +328,7 @@ Conclusion, verdicts, run audit, suspects before and after stratification, repla
 - **Data:** the workshop workbook and notebook are by the BIOCRYPT 1.0 organisers (Formation 3). `fake_data` is ours.
 - **Python:** pandas, NumPy, SciPy, Streamlit, Plotly, NetworkX, pyvis, openpyxl, pytest ([`requirements.txt`](requirements.txt)). statsmodels is used only by `tools/verify_ledger.py`.
 - **Firmware:** PlatformIO, Arduino-ESP32, and the libraries INA226, OneWire, DallasTemperature, Adafruit SSD1306 and GFX, PubSubClient, ArduinoJson, and rweather/Crypto ([`platformio.ini`](blackbox/firmware/platformio.ini)).
-- **AI use:** code and docs were written with the help of **Claude Code** (Anthropic). 18 of the 28 commits carry a `Co-Authored-By: Claude` trailer, and this README was drafted with it too. Every AI claim is logged with how it was verified in [AI_LEDGER.md](AI_LEDGER.md) (32 entries). Every image here is a capture of this project's own app and report, or a diagram drawn for this page; none is AI-generated.
+- **AI use:** code and docs were written with the help of **Claude Code** (Anthropic). 19 of the first 28 commits (up to `69dbb8e`) carry a `Co-Authored-By: Claude` trailer, and this README was drafted with it too. Every AI claim is logged with how it was verified in [AI_LEDGER.md](AI_LEDGER.md) (32 entries). Every image here is a capture of this project's own app and report, or a diagram drawn for this page; none is AI-generated.
 
 This project is not endorsed by the BIOCRYPT 1.0 organisers or INSAT.
 
