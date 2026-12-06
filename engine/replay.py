@@ -62,4 +62,4 @@ def _headline(A, events, order, top):
         s += f" That is {days} days before the last unexpected positive; {len(after)} unexpected positive(s) came after it."
     if len(A) > 1:
         s += f" ({len(A)} factor levels alarmed during the replay; first overall: {A.iloc[0]['factor']} = {A.iloc[0]['level']} at run {int(A.iloc[0]['step'])}.)"
-    return s
+    return s + " An alarm is a 'go and look' signal for the technician, not proof of a cause."

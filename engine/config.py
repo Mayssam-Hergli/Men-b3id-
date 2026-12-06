@@ -93,7 +93,10 @@ FACTOR_MAX_LEVELS = 15        # auto-discovered factor columns: at most this man
 FACTOR_KEYS = ["hood", "operator", "cycler", "kit_lot", "ext_lot", "well", "dept", "panel"]  # always tried
 FACTOR_EXCLUDE = ("id", "name", "nom", "result", "status", "statut", "date", "age", "ct", "comment")
 DATE_BUCKET = "W"             # pandas period for the date factor: W = week
-ATTENUATION = 0.5             # association "disappears" if stratified log-OR < 50% of the crude log-OR
+ATTENUATION = 0.5             # association "disappears" if stratified log-OR < 50% of the crude log-OR, i.e. B explains
+                              # MORE THAN HALF of A's excess log-odds (adjusted OR below the geometric midpoint between 1
+                              # and the crude OR). Our convention; stricter than the 10% change-in-estimate rule, which
+                              # only asks "is there any confounding?". Same labels for 0.25 and 0.5 (tools/verify_ledger.py)
 
 # ---------------- replay (engine/replay.py) ----------------
 REPLAY_MIN_EVENTS = 3         # an alarm needs at least this many unexpected positives on the level

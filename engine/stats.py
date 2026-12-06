@@ -262,7 +262,14 @@ def analyse(big, v, kinds, wide, runs_q, d=None):
         sens = "Same top suspect when the outcome ignores our verdicts (CSF signs only): the finding is not circular."
     else:
         row = S_i[(S_i["factor"] == top[0]) & (S_i["level"] == top[1])] if top else S_i.iloc[0:0]
-        where = (f"{top[0]} = {top[1]} is still {row.iloc[0]['label']} (rank {row.index[0] + 1})" if len(row) else "")
+        if top is None:
+            r = S_i.iloc[0]
+            where = (f"with our verdicts no level is enriched; this one is {r['label']} "
+                     f"({int(r['unexpected'])}/{int(r['n'])}, p={r['p_enrich']:.3g}, BH q={r['q_bh']:.3g})")
+        elif len(row):
+            where = f"{top[0]} = {top[1]} is still {row.iloc[0]['label']} (rank {row.index[0] + 1})"
+        else:
+            where = f"{top[0]} = {top[1]} is not ranked"
         sens = (f"Sensitivity check: with the verdict-free outcome (CSF signs only) the top suspect becomes "
                 f"{top_i[0] + ' = ' + top_i[1] if top_i else 'none'}; {where}. Report both.")
     return dict(factors=F, y=y, y_indep=y_ind, test_ids=big[C["test"]].reset_index(drop=True),
