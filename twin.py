@@ -1,4 +1,4 @@
-"""⓪ Digital twin: the whole PCR operation, end to end, driven by the real pipeline output.
+"""00 · Digital twin: the whole PCR operation, end to end, driven by the real pipeline output.
 
 Four views of the same lab:
   1. Lab replay      runs play in date order: samples flow ward -> operator -> hood -> cycler -> run QC -> verdict,
@@ -17,7 +17,7 @@ from engine.config import (C, CT_MAX, W, SPLASH_DIST, SPLASH_MIN_DELTA_CT, WBC_H
                            LOW_SUPPORT_FRAC, FILE_LABEL)
 from engine.rules import _pos, clinical, gram_check, read_gram, detected_targets
 from engine.seal import merkle, _h
-from ui_style import (SURF, PAGE, INK, INK2, MUTED, GRID, AXIS, CAT, STATUS, CALL, SYMBOL,
+from ui_style import (SURF, PAGE, INK, INK2, MUTED, GRID, AXIS, CAT, STATUS, CALL, SYMBOL, PAPER, NAVY, ORANGE, SLATE,
                       layout, tile, badge, call_badge)
 
 FACTOR_OF = {"dept": "dept", "operator": "operator", "hood": "hood", "cycler": "cycler"}   # flow stage -> stats factor
@@ -85,29 +85,29 @@ def build_events(R, VB, order, step_of):
         meta = " · ".join(f"{lab} {esc(T[C[c]].iloc[0])}" for lab, c in
                           [("operator", "operator"), ("cycler", "cycler"), ("kit", "kit_lot"), ("extraction", "ext_lot")]
                           if C[c] in T and len(T) and pd.notna(T[C[c]].iloc[0]))
-        ev.append((k, "▶", f"<b>{esc(run)}</b> loaded: {len(T)} CSF tests · {meta}", INK2))
+        ev.append((k, "run", f"<b>{esc(run)}</b> loaded: {len(T)} CSF tests · {meta}", INK2))
         if len(q):
             q = q.iloc[0]
             if q["recomputed"] == "VALID":
-                ev.append((k, "✓", f"{esc(run)} controls OK: every CP target lit, CN clean", STATUS["good"]))
+                ev.append((k, "qc ok", f"{esc(run)} controls OK: every CP target lit, CN clean", STATUS["good"]))
             else:
                 why = []
                 if not q["cp_ok"]: why.append("CP failed " + esc(", ".join(q["cp_failed"]) or "(missing)"))
                 if not q["cn_ok"]: why.append("CN signal " + esc(", ".join(q["cn_detected"]) or "(missing)"))
-                ev.append((k, "✗", f"<b>{esc(run)} INVALID on recomputation</b>: " + "; ".join(why), STATUS["critical"]))
+                ev.append((k, "qc fail", f"<b>{esc(run)} INVALID on recomputation</b>: " + "; ".join(why), STATUS["critical"]))
             if q.get("disagrees_with_lab"):
-                ev.append((k, "⚠", f"Lab declared <b>{esc(q.get(C['declared']))}</b>, ALETHEIA recomputes <b>{q['recomputed']}</b>", STATUS["warning"]))
+                ev.append((k, "mismatch", f"Lab declared <b>{esc(q.get(C['declared']))}</b>, ALETHEIA recomputes <b>{q['recomputed']}</b>", STATUS["warning"]))
             if q.get("blind_spot"):
-                ev.append((k, "👁", f"CN prepared in {esc(', '.join(map(str, q['cn_hoods'])) or 'no hood')}: "
+                ev.append((k, "blind spot", f"CN prepared in {esc(', '.join(map(str, q['cn_hoods'])) or 'no hood')}: "
                                     f"hood {esc(', '.join(q['uncovered_hoods']))} has no negative control on this run", STATUS["warning"]))
         for _, r in T[T["target"].notna()].iterrows():
             i, c, l = CALL[r["final_call"]]
-            ev.append((k, i, f"<b>{esc(r['test_id'])}</b> {esc(r['target'])} Ct {r['ct_min']:.1f} · hood {esc(r[C['hood']])} → <b>{l}</b>", c))
+            ev.append((k, i + " positive", f"<b>{esc(r['test_id'])}</b> {esc(r['target'])} Ct {r['ct_min']:.1f} · hood {esc(r[C['hood']])} → <b>{l}</b>", c))
         for _, r in T[(T["target"].isna()) & (T["independent_flag"].notna())].iterrows():
-            ev.append((k, "◐", f"<b>{esc(r['test_id'])}</b> PCR negative but CSF shows bacteria → possible false negative", MUTED))
+            ev.append((k, "◐ check", f"<b>{esc(r['test_id'])}</b> PCR negative but CSF shows bacteria → possible false negative", MUTED))
         for _, a in (A[A["step"] == k].iterrows() if len(A) else []):
             ratio = f"x{a['ratio']:.1f}" if np.isfinite(a["ratio"]) else "none elsewhere"
-            ev.append((k, "🚨", f"<b>ALARM {esc(a['factor'])} = {esc(a['level'])}</b>: {int(a['unexpected'])}/{int(a['n'])} unexpected so far, "
+            ev.append((k, "alarm", f"<b>ALARM {esc(a['factor'])} = {esc(a['level'])}</b>: {int(a['unexpected'])}/{int(a['n'])} unexpected so far, "
                                 f"{ratio} the rest of the lab, p={a['p']:.3g}. Go and look.", STATUS["critical"]))
     log = R["data"].get("log")
     if log is not None and len(log) and C["log_event"] in log:
@@ -121,7 +121,7 @@ def build_events(R, VB, order, step_of):
                 k = int((dates <= d_).sum()) or 1
             else:
                 continue
-            ev.append((k, "📝", f"lab log {esc(d_.date() if pd.notna(d_) else '')}: <i>{esc(e[C['log_event']])}</i>", MUTED))
+            ev.append((k, "log", f"lab log {esc(d_.date() if pd.notna(d_) else '')}: <i>{esc(e[C['log_event']])}</i>", MUTED))
     return pd.DataFrame(ev, columns=["step", "icon", "text", "colour"]).sort_values("step", kind="stable").reset_index(drop=True)
 
 
@@ -148,7 +148,7 @@ def flow_fig(M, k, R):
         ys = (1 - t) ** 3 * y0 + 3 * (1 - t) ** 2 * t * y0 + 3 * (1 - t) * t ** 2 * y1 + t ** 3 * y1
         return xs, ys
 
-    for layer, D, colour in [("past", done, "rgba(195,194,183,.22)"), ("now", cur, "rgba(57,135,229,.95)")]:
+    for layer, D, colour in [("past", done, "rgba(19,53,91,.16)"), ("now", cur, "rgba(217,98,43,.92)")]:
         for a, b in M["pairs"]:
             for (va, vb), n in D.groupby([a, b]).size().items():
                 xa, ya, _ = nodes[(a, va)]; xb, yb, _ = nodes[(b, vb)]
@@ -168,20 +168,20 @@ def flow_fig(M, k, R):
         border, fill, wdt = AXIS, PAGE, 1
         if s == "verdict": border, wdt = CALL[v][1], 2
         if s == "qc" and v != "VALID": border, wdt = STATUS["critical"], 2
-        if now: fill = "#13243a"
+        if now: fill = SLATE
         extra = ""
         if s == "hood":
             br = bench_k.get(v)
             if br is not None and br > 1.3: border, wdt = STATUS["warning"], 2
             bits = [f"bench ×{br:.1f}"] if br is not None else []
-            if v in unc and now: bits.append("👁 no CN")
+            if v in unc and now: bits.append("no CN")
             elif v in cn_h: bits.append("CN ✓")
             extra = "<br>".join(bits)
         if (s, v) in alarmed: border, wdt = STATUS["critical"], 3
         fig.add_shape(type="rect", x0=x - BW, x1=x + BW, y0=y - h / 2, y1=y + h / 2, line=dict(color=border, width=wdt),
                       fillcolor=fill, opacity=1 if (tot or s in ("verdict", "qc")) else .45, layer="above")
-        name = CALL[v][0] + " " + esc(CALL[v][2]).replace(" ", "<br>", 1) if s == "verdict"             else esc(("🚨 " if (s, v) in alarmed else "") + short(v, 20))
-        fig.add_annotation(x=x, y=y, text=f"<b>{name}</b><br>{tot}" + (f" <span style='color:{CAT[0]}'>+{now}</span>" if now else "")
+        name = CALL[v][0] + " " + esc(CALL[v][2]).replace(" ", "<br>", 1) if s == "verdict"             else esc(("ALARM · " if (s, v) in alarmed else "") + short(v, 20))
+        fig.add_annotation(x=x, y=y, text=f"<b>{name}</b><br>{tot}" + (f" <span style='color:{ORANGE}'>+{now}</span>" if now else "")
                            + (f"<br><span style='color:{MUTED};font-size:10px'>{extra}</span>" if extra else ""),
                            showarrow=False, font=dict(color=INK if tot else MUTED, size=11), align="center")
         hx.append(x); hy.append(y); ht.append(f"{v}: {tot} test(s) so far, {now} on this run" + (" · " + extra.replace("<br>", " · ") if extra else ""))
@@ -237,7 +237,7 @@ def feed_html(ev, k, limit=60):
     if not len(E):
         return '<div class="feed"><div class="ev">nothing yet</div></div>'
     items = "".join(f'<div class="ev{" new" if s == k else ""}"><span class="when">run {s}</span>'
-                    f'<span style="color:{c}">{i}</span> {t}</div>' for s, i, t, c in E.itertuples(index=False))
+                    f'<span class="tag" style="color:{c}">{i}</span>{t}</div>' for s, i, t, c in E.itertuples(index=False))
     return f'<div class="feed">{items}</div>'
 
 
@@ -259,8 +259,8 @@ def lab_replay(R, VB, hood_col):
         ss["tw_step"], ss["tw_play"], ss["tw_last"] = 1, False, time.time()
 
     c1, c2, c3, c4 = st.columns([1.1, 1.1, 2, 5])
-    c1.button("⏸ Pause" if ss["tw_play"] else "▶ Play the lab", on_click=toggle, type="primary", width="stretch")
-    c2.button("⏮ Restart", on_click=restart, width="stretch")
+    c1.button("Pause" if ss["tw_play"] else "Play the lab", on_click=toggle, type="primary", width="stretch")
+    c2.button("Restart", on_click=restart, width="stretch")
     speed = c3.segmented_control("Speed", list(SPEED), default="normal", key="tw_speed", label_visibility="collapsed") or "normal"
     c4.caption("Each tick = one PCR run, in date order. Verdicts are ALETHEIA's final ones; alarms and bench ratios use "
                "**past runs only**, exactly as the lab would have seen them that day.")
@@ -285,21 +285,21 @@ def lab_replay(R, VB, hood_col):
         tile(t[0], f"{k}/{N}", "runs done")
         tile(t[1], len(Vk), "tests processed")
         tile(t[2], int(Vk["target"].notna().sum()), "PCR positives")
-        tile(t[3], int((Vk["final_call"] == "PROBABLE_CONTAMINATION").sum()), "⚠ contamination caught")
-        tile(t[4], int((Qk["recomputed"] != "VALID").sum()), "✗ runs invalid")
-        tile(t[5], len(Ak), "🚨 alarms fired")
+        tile(t[3], int((Vk["final_call"] == "PROBABLE_CONTAMINATION").sum()), "contamination caught")
+        tile(t[4], int((Qk["recomputed"] != "VALID").sum()), "runs invalid")
+        tile(t[5], len(Ak), "alarms fired")
         q = Q[Q[C["run"]].astype(str) == run]
         if len(q):
             q = q.iloc[0]; ok = q["recomputed"] == "VALID"
             st.markdown(badge(f"{run}", INK) + badge(("✓ " if ok else "✗ ") + f"recomputed {q['recomputed']}", STATUS["good"] if ok else STATUS["critical"])
                         + badge(f"lab declared {q.get(C['declared'])}", STATUS["warning"] if q.get("disagrees_with_lab") else INK2)
-                        + (badge("👁 CN blind spot: " + ", ".join(q["uncovered_hoods"]), STATUS["warning"]) if q["blind_spot"] else badge("CN covers every hood", INK2)),
+                        + (badge("CN blind spot: " + ", ".join(q["uncovered_hoods"]), STATUS["warning"]) if q["blind_spot"] else badge("CN covers every hood", INK2)),
                         unsafe_allow_html=True)
         left, right = st.columns([3, 2])
         with left:
             st.markdown("##### The lab, as a flow")
             st.plotly_chart(flow_fig(M, k, R), width="stretch", key="tw_flow", config={"displayModeBar": False})
-            st.caption("Line width = tests that took that path so far; blue = this run. Hood boxes show the bench ratio "
+            st.caption("Line width = tests that took that path so far; orange = this run. Hood boxes show the bench ratio "
                        "(share of low-CSF-support positives vs the lab, past runs only) and CN coverage. Red border = alarm.")
         with right:
             st.markdown(f"##### Plate of {run}")
@@ -338,7 +338,7 @@ def monitor(R, M, k):
     if len(al):
         s0 = int(al["step"].iloc[0])
         fig.add_vline(x=s0, line=dict(color=STATUS["critical"], width=2, dash="dash"))
-        fig.add_annotation(x=s0, y=1, yref="paper", yanchor="bottom", text="🚨 alarm", showarrow=False, font=dict(color=STATUS["critical"]))
+        fig.add_annotation(x=s0, y=1, yref="paper", yanchor="bottom", text="ALARM", showarrow=False, font=dict(color=STATUS["critical"]))
     fig.add_vrect(x0=k - .5, x1=k + .5, fillcolor=CAT[0], opacity=.08, line_width=0)
     ymax = max(float(np.nanmax(t[["rate", "rate_rest"]].values)) if len(t) else .1, .1) * 1.15
     st.plotly_chart(layout(fig, 270, yaxis_tickformat=".0%", yaxis_range=[0, ymax], margin=dict(l=50, r=10, t=20, b=40),
@@ -347,7 +347,7 @@ def monitor(R, M, k):
 
 
 # ====================================================================== 2. follow one sample
-STAGES = ["🏥 Reception", "🧫 CSF lab", "🧪 Setup & plate", "🔥 Amplification", "✅ Run QC", "🔍 Fingerprint", "⚖ Verdict", "🔏 Seal"]
+STAGES = ["Reception", "CSF lab", "Setup & plate", "Amplification", "Run QC", "Fingerprint", "Verdict", "Seal"]
 
 
 def merkle_proof(leaves, idx):
@@ -381,10 +381,13 @@ def follow_sample(R, VB, hood_col):
     with c2:
         st.write("")
         b1, b2, _ = st.columns([1, 1, 3])
-        b1.button("◀ Previous", on_click=move, args=(-1,), width="stretch")
-        b2.button("Next station ▶", on_click=move, args=(1,), type="primary", width="stretch")
-    stage = st.segmented_control("Station", STAGES, key="tw_stage", label_visibility="collapsed") or STAGES[0]
+        b1.button("Previous", on_click=move, args=(-1,), width="stretch")
+        b2.button("Next station", on_click=move, args=(1,), type="primary", width="stretch")
+    stage = st.segmented_control("Jump to a station", STAGES, key="tw_stage") or STAGES[0]
     i = STAGES.index(stage)
+    st.markdown('<div class="stations">' + "".join(
+        f'<div class="s {"on" if j == i else "done" if j < i else "todo"}">{j + 1:02d} {s}</div>' for j, s in enumerate(STAGES)) + "</div>",
+        unsafe_allow_html=True)
     kinds, expect = R["kinds"], R.get("expect")
     target = r["target"] if pd.notna(r["target"]) else None
     kind = kinds.get(target, "bacteria") if target else "bacteria"
@@ -471,7 +474,7 @@ def st_setup(R, VB, r, hood_col, target):
     st.markdown("\n".join(f"- {m}" for m in msgs) or f"- No same-target signal within {SPLASH_DIST:g} wells.")
     cn = r.get("cn_hoods") or []
     st.markdown(badge(f"CN prepared in {', '.join(map(str, cn)) or '—'}", INK2)
-                + (badge("👁 this hood has no CN on this run: blind spot", STATUS["warning"]) if r[C["hood"]] not in cn else badge("✓ CN covers this hood", STATUS["good"])),
+                + (badge("this hood has no CN on this run: blind spot", STATUS["warning"]) if r[C["hood"]] not in cn else badge("✓ CN covers this hood", STATUS["good"])),
                 unsafe_allow_html=True)
 
 
@@ -511,7 +514,7 @@ def st_qc(R, r):
     tile(t[0], "✓ all lit" if q["cp_ok"] else "✗ " + esc(", ".join(q["cp_failed"]) or "missing"), "positive control")
     tile(t[1], "✓ clean" if q["cn_ok"] else "✗ " + esc(", ".join(q["cn_detected"]) or "missing"), "negative control")
     tile(t[2], ("✓ " if q["recomputed"] == "VALID" else "✗ ") + q["recomputed"], "recomputed status")
-    tile(t[3], esc(q.get(C["declared"], "—")), "lab declared" + (" ⚠ disagrees" if q.get("disagrees_with_lab") else ""))
+    tile(t[3], esc(q.get(C["declared"], "—")), "lab declared" + (" · disagrees" if q.get("disagrees_with_lab") else ""))
     st.write("")
     st.markdown(f"**Internal control** Ct {r['ic_ct']:.1f} vs limit {r['ic_limit']} (run median + k·MAD) → **{r['ic_status']}**"
                 if pd.notna(r.get("ic_ct")) else f"**Internal control** {r.get('ic_status', 'MISSING')}")
@@ -606,7 +609,7 @@ def what_if(R):
         dct = c3.slider("splash source must be stronger by (Ct)", 0.0, 8.0, float(SPLASH_MIN_DELTA_CT), .5)
         low = c3.slider("bench: low-support below (share of signs)", .1, .9, float(LOW_SUPPORT_FRAC), .05)
         ignore_abx = c3.toggle("Pretend nobody had antibiotics / immunosuppression", value=False)
-        go_ = st.form_submit_button("▶ Re-run the verdict engine", type="primary")
+        go_ = st.form_submit_button("Re-run the verdict engine", type="primary")
     if not go_ and "tw_whatif_res" not in st.session_state:
         return
     if go_:
@@ -636,7 +639,7 @@ def what_if(R):
         node=dict(label=[f"{CALL[c][0]} {CALL[c][2]} (now)" for c in calls] + [f"{CALL[c][0]} {CALL[c][2]} (what-if)" for c in calls],
                   color=[CALL[c][1] for c in calls] * 2, pad=14, thickness=14, line=dict(color=SURF, width=0)),
         link=dict(source=[calls.index(a) for a in flows["final_call_now"]], target=[len(calls) + calls.index(b) for b in flows["final_call_whatif"]],
-                  value=flows["n"], color=["rgba(195,194,183,.18)" if a == b else "rgba(57,135,229,.7)" for a, b in zip(flows["final_call_now"], flows["final_call_whatif"])])))
+                  value=flows["n"], color=["rgba(19,53,91,.14)" if a == b else "rgba(217,98,43,.75)" for a, b in zip(flows["final_call_now"], flows["final_call_whatif"])])))
     st.plotly_chart(layout(fig, 380, margin=dict(l=10, r=10, t=10, b=10)), width="stretch")
     if len(ch):
         st.dataframe(ch.assign(now=ch["final_call_now"].map(lambda f: f"{CALL[f][0]} {f}"), what_if=ch["final_call_whatif"].map(lambda f: f"{CALL[f][0]} {f}"))
@@ -665,14 +668,14 @@ def tamper(R, folder):
         now = pd.to_numeric(rows[rows[C["t_code"]].astype(str) == target][C["ct"]], errors="coerce").iloc[0]
         new = c3.number_input(f"New Ct (now {'—' if pd.isna(now) else f'{now:.1f}'}; 0 = erase the result)", 0.0, 50.0,
                               0.0 if pd.notna(now) else 24.0, .5, key="tw_tct")
-        if st.button("🛠 Tamper and re-run", type="primary"):
+        if st.button("Tamper and re-run", type="primary"):
             st.session_state["tw_tamper"] = run_tampered(R, folder, tid, target, new)
     else:
         c1, c2 = st.columns(2)
         tid = c1.selectbox("Verdict of test", V["test_id"].astype(str).tolist(), key="tw_vtest")
         cur = V[V["test_id"].astype(str) == tid].iloc[0]["final_call"]
         newc = c2.selectbox("Rewrite final_call to", [c for c in CALL if c != cur], key="tw_vcall")
-        if st.button("🛠 Rewrite and re-seal", type="primary"):
+        if st.button("Rewrite and re-seal", type="primary"):
             V2 = V[pipeline.VERDICT_COLS].copy()
             V2.loc[V2["test_id"].astype(str) == tid, "final_call"] = newc
             rows = [_h(json.dumps(x, sort_keys=True, default=str).encode()) for x in V2.to_dict("records")]
@@ -726,20 +729,21 @@ def run_tampered(R, folder, tid, target, new_ct):
 
 
 # ====================================================================== page
-CHAIN = [("🏥 Wards", None), ("🧪 Plate", 4), ("🔥 PCR", 4), ("✅ Run QC", 3), ("🔍 Axes", 5),
-         ("⚖ Verdicts", 2), ("📈 Suspects", 6), ("⏱ Replay", 7), ("🔏 Seal", 10)]
+CHAIN = [("Plate", 4), ("Run QC", 3), ("Fingerprint", 5), ("Verdicts", 2), ("Suspects", 6), ("Replay", 7), ("Evidence", 8), ("Seal", 10)]
 
 
 def render(R, VB, hood_col, folder, pages):
     st.title("Digital twin of the PCR lab")
-    st.caption("The whole operation in one place: samples flow from the wards through extraction, setup hoods and thermocyclers; "
-               "ALETHEIA audits each run, fingerprints every positive, raises alarms on past data only, and seals the result. "
-               "Simulated data, not clinical.")
+    st.markdown('<div class="sub" style="font-size:.86rem;margin:-.2rem 0 .8rem">From the ward to the seal: every sample, every run, every verdict</div>',
+                unsafe_allow_html=True)
+    st.caption("Samples flow from the wards through setup hoods and thermocyclers. ALETHEIA audits each run, fingerprints every positive, "
+               "raises alarms on past data only, and seals the result. It warns; the technician decides.")
+    st.markdown("##### Open a detailed page")
     cols = st.columns(len(CHAIN))
     for col, (lab, p) in zip(cols, CHAIN):
-        col.button(lab, key=f"tw_go_{lab}", width="stretch", disabled=p is None, help=f"Open {pages[p]}" if p is not None else "Shown in the twin below",
-                   on_click=(lambda p=p: st.session_state.update(nav=pages[p])) if p is not None else None)
-    t1, t2, t3, t4 = st.tabs(["🏭 Lab replay", "🧪 Follow one sample", "🎛 What-if", "🔏 Tamper test"])
+        col.button(lab, key=f"tw_go_{lab}", width="stretch", help=f"Open {pages[p]}",
+                   on_click=lambda p=p: st.session_state.update(nav=pages[p]))
+    t1, t2, t3, t4 = st.tabs(["Lab replay", "Follow one sample", "What-if", "Tamper test"])
     with t1: lab_replay(R, VB, hood_col)
     with t2: follow_sample(R, VB, hood_col)
     with t3: what_if(R)

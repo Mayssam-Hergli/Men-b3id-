@@ -14,9 +14,10 @@ from engine.seal import merkle
 st.set_page_config(page_title="ALETHEIA", page_icon="⚖", layout="wide")
 
 # ------------------------------------------------------------------ look & feel (dark cockpit, shared with twin.py)
-from ui_style import (SURF, PAGE, INK, INK2, MUTED, GRID, AXIS, CAT, STATUS, CALL, SYMBOL,
-                      inject_css, layout, tile, badge, call_badge, colour_map)
+from ui_style import (SURF, PAGE, INK, INK2, MUTED, GRID, AXIS, CAT, STATUS, CALL, SYMBOL, PAPER, NAVY, ORANGE, SLATE,
+                      inject_css, layout, tile, badge, call_badge, colour_map, deck_top)
 inject_css()
+deck_top()
 
 
 # ------------------------------------------------------------------ data
@@ -42,16 +43,16 @@ def save_uploads(files):
     return d
 
 
-PAGES = ["⓪ Digital twin", "① Data & schema gate", "② Verdicts", "③ Run audit", "④ Plate twin", "⑤ Fingerprint radar",
-         "⑥ Suspects", "⑦ Replay", "⑧ Evidence map", "⑨ Family cluster", "⑩ Seal & report"]
+PAGES = ["00 · Digital twin", "01 · Data & schema gate", "02 · Verdicts", "03 · Run audit", "04 · Plate twin", "05 · Fingerprint radar",
+         "06 · Suspects", "07 · Replay", "08 · Evidence map", "09 · Family cluster", "10 · Seal & report"]
 if "nav" not in st.session_state:                      # deep link: ?page=4 opens the plate twin, ?page=0 the digital twin
     try:
         st.session_state["nav"] = PAGES[min(max(int(st.query_params.get("page", 0)), 0), len(PAGES) - 1)]
     except ValueError:
         st.session_state["nav"] = PAGES[0]
 with st.sidebar:
-    st.markdown("## ⚖ ALETHEIA")
-    st.markdown('<div class="sim">Lie detector for PCR results · BIOCRYPT 1.0<br>Simulated data, not clinical.</div>', unsafe_allow_html=True)
+    st.markdown('<div class="wordmark">ALETHEIA</div><div class="sub">A lie detector for lab results</div>'
+                '<div class="sim" style="margin:.5rem 0 1rem">Simulated data · not clinical</div>', unsafe_allow_html=True)
     page = st.radio("Page", PAGES, key="nav", label_visibility="collapsed")
     st.divider()
     candidates = [p for p in ["data/real", "fake_data"] if os.path.isdir(p) and any(f.endswith(".csv") for f in os.listdir(p))]
@@ -68,7 +69,7 @@ if not folder or not os.path.isdir(folder):
 R = run_cached(folder, folder_signature(folder))
 issues = pd.DataFrame(R["issues"])
 
-# ================================================================== ① data & schema gate
+# ================================================================== 01 data & schema gate
 if page == PAGES[1]:
     st.title("Data & schema gate")
     st.caption(f"Folder: `{folder}`. Every file, column, type, key and join is checked before any verdict.")
@@ -79,7 +80,7 @@ if page == PAGES[1]:
     tile(c3, int(n.get("WARN", 0)), "warnings (tolerated)")
     tile(c4, len(R["data"].get("tests", [])), "tests loaded")
     st.markdown("#### Issues")
-    lvl_icon = {"ERROR": "⛔ ERROR", "WARN": "⚠ WARN", "INFO": "ℹ INFO"}
+    lvl_icon = {"ERROR": "✗ ERROR", "WARN": "▲ WARN", "INFO": "· INFO"}
     if len(issues):
         show = issues.assign(level=issues["level"].map(lvl_icon))
         st.dataframe(show, width="stretch", hide_index=True)
@@ -92,18 +93,18 @@ if page == PAGES[1]:
     st.stop() if not R["ok"] else None
 
 if not R["ok"]:
-    st.error("Schema gate failed - open page ① for the list of issues."); st.stop()
+    st.error("Schema gate failed - open page 01 for the list of issues."); st.stop()
 
 V, B, Q, S, RP = R["verdicts"], R["big"], R["run_audit"], R["stats"], R["replay"]
 VB = V.merge(B, left_on="test_id", right_on=C["test"], how="left", suffixes=("", "_b"))
 HOOD_COL = colour_map(pd.concat([B[C["hood"]], pd.Series([h for x in Q["cn_hoods"] for h in x])]).astype(str))
 
-# ================================================================== ⓪ digital twin
+# ================================================================== 00 digital twin
 if page == PAGES[0]:
     import twin
     twin.render(R, VB, HOOD_COL, folder, PAGES)
 
-# ================================================================== ② verdicts
+# ================================================================== 02 verdicts
 elif page == PAGES[2]:
     st.title("Verdicts")
     counts = V["final_call"].value_counts()
@@ -127,7 +128,7 @@ elif page == PAGES[2]:
                     "independent_flag", "justification", "evidence"]], width="stretch", hide_index=True,
                  column_config={"confidence": st.column_config.ProgressColumn("confidence", min_value=0, max_value=1, format="%.2f"),
                                 "ct_min": st.column_config.NumberColumn("Ct", format="%.1f")})
-    st.download_button("⬇ verdicts.csv", V[pipeline.VERDICT_COLS].to_csv(index=False).encode("utf-8"), "verdicts.csv", "text/csv", type="primary")
+    st.download_button("Download verdicts.csv", V[pipeline.VERDICT_COLS].to_csv(index=False).encode("utf-8"), "verdicts.csv", "text/csv", type="primary")
     st.caption(f"{len(T)} of {len(V)} tests shown. verdicts.csv has exactly the brief's 6 columns.")
     st.markdown("#### Test detail")
     tid = st.selectbox("Test", T["test_id"].tolist() or V["test_id"].tolist())
@@ -136,7 +137,7 @@ elif page == PAGES[2]:
     st.markdown(f"**Justification.** {r['justification']}")
     st.markdown("**Evidence.** " + " · ".join(f"`{e.strip()}`" for e in str(r["evidence"]).split(";")))
 
-# ================================================================== ③ run audit
+# ================================================================== 03 run audit
 elif page == PAGES[3]:
     st.title("Run audit")
     st.caption("Run status recomputed from CP (all targets must light up) and CN (no target may light up), "
@@ -149,11 +150,11 @@ elif page == PAGES[3]:
         st_c = STATUS["good"] if q["recomputed"] == "VALID" else STATUS["critical"]
         rows.append(dict(run=q[C["run"]], date=q.get(C["date"]), recomputed=("✓ " if q["recomputed"] == "VALID" else "✗ ") + q["recomputed"],
                          declared=q.get(C["declared"]),
-                         disagrees="⚠ yes" if q["disagrees_with_lab"] else ("lab undecided" if q.get("lab_undecided") else "no"),
+                         disagrees="▲ yes" if q["disagrees_with_lab"] else ("lab undecided" if q.get("lab_undecided") else "no"),
                          CP="✓" if q["cp_ok"] else "✗ failed: " + ", ".join(q["cp_failed"]),
                          CN="✓ clean" if q["cn_ok"] else "✗ signal: " + ", ".join(q["cn_detected"]),
                          CN_hood=", ".join(map(str, q["cn_hoods"])), sample_hoods=", ".join(q["sample_hoods"]),
-                         blind_spot=("👁 blind spot: " + ", ".join(q["uncovered_hoods"])) if q["blind_spot"] else "covered",
+                         blind_spot=("blind spot: " + ", ".join(q["uncovered_hoods"])) if q["blind_spot"] else "covered",
                          tests=q["n_tests"]))
     st.dataframe(pd.DataFrame(rows), width="stretch", hide_index=True)
     st.markdown("#### Internal control per test (our rule: late if > run median + k·MAD)")
@@ -176,7 +177,7 @@ elif page == PAGES[3]:
         with st.expander(f"Lab log ({len(log)} entries: useful events AND noise; no entry contains the conclusion)"):
             st.dataframe(log, width="stretch", hide_index=True)
 
-# ================================================================== ④ plate twin
+# ================================================================== 04 plate twin
 elif page == PAGES[4]:
     st.title("Plate twin")
     st.caption("Each well of the run: colour = setup hood, size = signal strength (lower Ct = bigger), symbol + icon = our verdict. "
@@ -188,7 +189,7 @@ elif page == PAGES[4]:
     q = Q[Q[C["run"]].astype(str) == run].iloc[0]
     st.markdown(badge(("✓ " if q["recomputed"] == "VALID" else "✗ ") + f"recomputed {q['recomputed']}", STATUS["good"] if q["recomputed"] == "VALID" else STATUS["critical"])
                 + badge(f"declared {q.get(C['declared'])}", INK2)
-                + (badge("👁 CN blind spot: " + ", ".join(q["uncovered_hoods"]), STATUS["warning"]) if q["blind_spot"] else badge("CN covers all hoods", INK2)),
+                + (badge("CN blind spot: " + ", ".join(q["uncovered_hoods"]), STATUS["warning"]) if q["blind_spot"] else badge("CN covers all hoods", INK2)),
                 unsafe_allow_html=True)
     T = VB[VB[C["run"]].astype(str) == run].copy()
     T["pos"] = T[C["well"]].map(_pos)
@@ -232,7 +233,7 @@ elif page == PAGES[4]:
         for _, r in pos.iterrows():
             st.markdown(f"{call_badge(r['final_call'])} **{r['test_id']}** · well {r[C['well']]} · hood {r[C['hood']]} · {r['target']} Ct {r['ct_min']:.1f} — {r['justification']}", unsafe_allow_html=True)
 
-# ================================================================== ⑤ fingerprint radar
+# ================================================================== 05 fingerprint radar
 elif page == PAGES[5]:
     st.title("Contamination Fingerprint")
     st.caption("Four independent axes, 0 = looks like infection, 1 = looks like contamination. "
@@ -265,7 +266,7 @@ elif page == PAGES[5]:
                     "contamination_score", "final_call"]].sort_values("contamination_score", ascending=False),
                  width="stretch", hide_index=True)
 
-# ================================================================== ⑥ suspects
+# ================================================================== 06 suspects
 elif page == PAGES[6]:
     st.title("Suspects")
     st.markdown(f'<div class="headline"><b>Top suspect.</b> {S["headline"]}<br><span class="sim">{S["sensitivity"]}</span></div>', unsafe_allow_html=True)
@@ -315,7 +316,7 @@ elif page == PAGES[6]:
     with st.expander("All pairs (before / after)"):
         st.dataframe(S["strat_pairs"], width="stretch", hide_index=True)
 
-# ================================================================== ⑦ replay
+# ================================================================== 07 replay
 elif page == PAGES[7]:
     st.title("Replay")
     st.markdown(f'<div class="headline">{RP["headline"]}</div>', unsafe_allow_html=True)
@@ -341,7 +342,7 @@ elif page == PAGES[7]:
     if len(al):
         fx = x.loc[al.index[0]]
         fig.add_vline(x=list(x).index(fx), line=dict(color=STATUS["critical"], width=2, dash="dash"))
-        fig.add_annotation(x=fx, y=1, yref="paper", text="⚠ alarm", showarrow=False, font=dict(color=STATUS["critical"]), yanchor="bottom")
+        fig.add_annotation(x=fx, y=1, yref="paper", text="▲ alarm", showarrow=False, font=dict(color=STATUS["critical"]), yanchor="bottom")
     ev = RP["events"]
     st.plotly_chart(layout(fig, 380, yaxis_tickformat=".0%", yaxis_title="cumulative unexpected-positive rate", legend=dict(orientation="h", y=1.12)), width="stretch")
     c1, c2 = st.columns(2)
@@ -356,7 +357,7 @@ elif page == PAGES[7]:
         fig2.add_hline(y=1, line=dict(color=MUTED, dash="dot"))
         c2.plotly_chart(layout(fig2, 300, yaxis_title="low-support share / lab share", legend=dict(orientation="h", y=1.15)), width="stretch")
 
-# ================================================================== ⑧ evidence map
+# ================================================================== 08 evidence map
 elif page == PAGES[8]:
     st.title("Evidence map")
     st.caption("Evidence (file · column) → test → verdict. Every conclusion can be traced back to the pieces it rests on.")
@@ -375,17 +376,17 @@ elif page == PAGES[8]:
     for _, r in T.iterrows():
         tnode = "T:" + str(r["test_id"])
         net.add_node(tnode, label=f"{r['test_id']}" + (f" · {r['target']} Ct {r['ct_min']:.1f}" if pd.notna(r.get("target")) else ""),
-                     color=CAT[0], shape="box", level=1, title=r["justification"], font={"color": "#ffffff", "size": 14})
+                     color=CAT[0], shape="box", level=1, title=r["justification"], font={"color": PAPER, "size": 14, "face": "Archivo"})
         for e in [x.strip() for x in str(r["evidence"]).split(";") if x.strip()]:
-            net.add_node("E:" + e, label=e, color={"background": AXIS, "border": MUTED}, shape="box", level=0, font={"color": INK, "size": 13})
-            net.add_edge("E:" + e, tnode, color=AXIS, width=1)
+            net.add_node("E:" + e, label=e, color={"background": SLATE, "border": NAVY}, shape="box", level=0, font={"color": INK, "size": 13, "face": "Archivo"})
+            net.add_edge("E:" + e, tnode, color="#9AA6B5", width=1)
         fc = r["final_call"]
-        net.add_node("V:" + fc, label=f"{CALL[fc][0]} {fc}", color=CALL[fc][1], shape="box", level=2, font={"color": "#0b0b0b", "size": 15})
+        net.add_node("V:" + fc, label=f"{CALL[fc][0]} {fc}", color=CALL[fc][1], shape="box", level=2, font={"color": PAPER, "size": 15, "face": "Archivo"})
         net.add_edge(tnode, "V:" + fc, color=CALL[fc][1], width=3, title=f"confidence {r['confidence']:.2f}")
     components.html(net.generate_html(), height=h + 20)
     st.caption("Hover a test for its justification, a verdict edge for its confidence. Drag to rearrange.")
 
-# ================================================================== ⑨ family cluster
+# ================================================================== 09 family cluster
 elif page == PAGES[9]:
     from engine.findings import family_clusters, SEQUENCING_PLAN
     st.title("Family cluster")
@@ -402,14 +403,14 @@ elif page == PAGES[9]:
     st.markdown("#### Sequencing plan (to decide)")
     st.markdown("\n".join(f"{i}. {s}" for i, s in enumerate(SEQUENCING_PLAN, 1)))
 
-# ================================================================== ⑩ seal & report
+# ================================================================== 10 seal & report
 elif page == PAGES[10]:
     st.title("Seal & report")
     sl = R["seal"]
     st.markdown(f"#### Merkle root\n`{sl['merkle_root']}`")
     st.caption(f"SHA-256 of every input file + every verdict row ({sl['n_verdicts']}) → one Merkle root. Change one Ct or one verdict and the root changes.")
     st.dataframe(pd.DataFrame([{"file": os.path.basename(p), "sha256": h} for p, h in sl["files"].items()]), width="stretch", hide_index=True)
-    st.download_button("⬇ seal.json", json.dumps(sl, indent=1).encode(), "seal.json", "application/json")
+    st.download_button("Download seal.json", json.dumps(sl, indent=1).encode(), "seal.json", "application/json")
     chk = st.file_uploader("Verify: upload a previous seal.json", type="json")
     if chk:
         old = json.load(chk)
@@ -424,7 +425,7 @@ elif page == PAGES[10]:
     try:
         from report.export import build_html
         html = build_html(R)
-        st.download_button("⬇ report.html", html.encode("utf-8"), "aletheia_report.html", "text/html", type="primary")
+        st.download_button("Download report.html", html.encode("utf-8"), "aletheia_report.html", "text/html", type="primary")
         with st.expander("Preview"):
             components.html(html, height=700, scrolling=True)
     except ImportError:
