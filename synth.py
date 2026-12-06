@@ -8,7 +8,7 @@ out = sys.argv[1] if len(sys.argv) > 1 else "fake_data"; os.makedirs(out, exist_
 T = [("MB", "NM", "bacteria"), ("MB", "SP", "bacteria"), ("MB", "HI", "bacteria"), ("MB", "LM", "bacteria"), ("MB", "IC_B", "internal control"),
      ("V1", "HSV1", "virus"), ("V1", "VZV", "virus"), ("V1", "IC_V1", "internal control"),
      ("V2", "EV", "virus"), ("V2", "HHV6", "virus"), ("V2", "IC_V2", "internal control")]
-tg = pd.DataFrame(T, columns=["panel", "target_code", "target_type"]); tg.to_csv(f"{out}/P-01_targets.csv", index=False)
+tg = pd.DataFrame(T, columns=["panel", "target_code", "target_type"]); tg.to_csv(f"{out}/P-01_targets.csv", index=False, lineterminator="\n")
 panels = ["MB", "MB", "V1", "MB", "V2", "MB", "MB", "V1", "MB", "MB", "V2", "MB"]
 runs, ctrl, tests, cts, samples, csf = [], [], [], [], [], []
 fam = ["Ben Salah", "Trabelsi", "Gharbi", "Jaziri", "Mansour", "Ayari", "Khelifi", "Sassi"]
@@ -61,9 +61,9 @@ for orig in [t for t in tests if t["setup_hood"] == "H2" and t["well"] == "3"][:
     cts.append(dict(test_id=r["test_id"], target_code="IC_B", ct=30.1))
 for name, rows in [("P-02_runs", runs), ("P-03_run_controls", ctrl), ("P-04_tests", tests), ("P-05_ct_results", cts),
                    ("P-06_samples", samples), ("P-07_csf_lab", csf)]:
-    pd.DataFrame(rows).to_csv(f"{out}/{name}.csv", index=False, encoding="utf-8-sig")
+    pd.DataFrame(rows).to_csv(f"{out}/{name}.csv", index=False, encoding="utf-8-sig", lineterminator="\n")
 pd.DataFrame([dict(date="2026-10-17", run_id="R07", event="CN signal SP, run invalidated"),
               dict(date="2026-10-10", run_id=None, event="coffee machine broken"),
-              dict(date="2026-10-28", run_id=None, event="Contact tracing started: 3rd meningococcus in patients with the same family name")]).to_csv(f"{out}/P-08_lab_log.csv", index=False)
-pd.DataFrame([dict(file="all", column="see brief")]).to_csv(f"{out}/P-00_data_dictionary.csv", index=False)
+              dict(date="2026-10-28", run_id=None, event="Contact tracing started: 3rd meningococcus in patients with the same family name")]).to_csv(f"{out}/P-08_lab_log.csv", index=False, lineterminator="\n")
+pd.DataFrame([dict(file="all", column="see brief")]).to_csv(f"{out}/P-00_data_dictionary.csv", index=False, lineterminator="\n")
 print("fake data ->", out, len(tests), "tests")

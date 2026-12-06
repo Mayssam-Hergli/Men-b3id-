@@ -8,7 +8,7 @@ A lie detector for PCR results. For every test, ALETHEIA says whether a "germ fo
 
 **BIOCRYPT 1.0 · Project Zero: *The Sterile Lie* · INSAT · Tunis** · all data simulated, nothing clinical
 
-[Quick start](#quick-start) · [Try it in 5 minutes](#try-it-in-5-minutes) · [Labelled honestly](#labelled-honestly) · [Technical overview](docs/overview.md) · [AI ledger](AI_LEDGER.md) · [Credits and AI use](#credits-and-ai-use)
+[Demo video (47 s)](video/ALETHEIA-demo.mp4) · [Quick start](#quick-start) · [Try it in 5 minutes](#try-it-in-5-minutes) · [Labelled honestly](#labelled-honestly) · [Technical overview](docs/overview.md) · [AI ledger](AI_LEDGER.md) · [Credits and AI use](#credits-and-ai-use)
 
 </div>
 
@@ -152,7 +152,7 @@ The workshop data raises no alarm at any point. Figures: [`tools/verify_ledger.p
 
 ## 06 · One root. Edit a Ct, it breaks.
 
-<p align="center"><img src="assets/readme/diagram-seal.svg" width="100%" alt="Merkle seal: 9 input files and 118 verdict rows, each hashed with SHA-256, folded into one Merkle root 012cab2b…18bd247f printed on the report; an edited Ct, a deleted row or a rewritten verdict changes the root"></p>
+<p align="center"><img src="assets/readme/diagram-seal.svg" width="100%" alt="Merkle seal: 9 input files and 118 verdict rows, each hashed with SHA-256, folded into one Merkle root 2f937848…38685708 printed on the report; an edited Ct, a deleted row or a rewritten verdict changes the root"></p>
 
 <table>
 <tr>
@@ -165,7 +165,7 @@ The workshop data raises no alarm at any point. Figures: [`tools/verify_ledger.p
 - Only `P-05_ct_results.csv` shows "hash changed".
 - T002 moved from `CONFIRMED_POSITIVE` to `NEGATIVE_LIMITED`: its CSF still shows bacteria, so the negative is flagged.
 
-<sub>This capture predates the contact-tracing line added to the simulated lab log on 6 Dec; the sealed root is now <code>012cab2b…</code>. The behaviour is the same.</sub>
+<sub>This capture predates the contact-tracing line added to the simulated lab log on 6 Dec; the sealed root is now <code>2f937848…</code>. The behaviour is the same.</sub>
 
 Every verdict also has its own Merkle proof, replayed from its leaf to the root in "Follow one sample".
 
@@ -256,7 +256,7 @@ python run.py fake_data outputs/fake      # verdicts.csv, report.html/.pdf, pitc
 streamlit run app.py                      # the cockpit, on http://localhost:8501
 ```
 
-`run.py` prints the run audit, the verdict counts, the top suspect, the replay and the Merkle root (`012cab2b…18bd247f` on `fake_data`). The PDF report needs Chrome or Edge installed.
+`run.py` prints the run audit, the verdict counts, the top suspect, the replay and the Merkle root (`2f937848…38685708` on `fake_data`). The PDF report needs Chrome or Edge installed.
 
 **Tests:** `python -m pytest -q` → **46 passed** in about 30 s. The renaming test alone: `python tests/fake_p09.py fake_data` → "FAKE P-09 PASSED".
 
@@ -363,6 +363,7 @@ Mohamed Amine Aissaoui · Mayssam Hergli · Youssef El Mhamdi
 ├── blackbox/          # ESP32 firmware (PlatformIO) and the event verifier
 ├── context/           # the team brief (PDF)
 ├── docs/              # overview.md, readme-facts.md, the pitch deck (index.html + PDF)
+├── video/             # the 47 s demo video, its captions, narration and build scripts
 ├── assets/readme/     # the images on this page
 ├── demo.py · run.py · synth.py · recon.py   # one-command demo, pipeline CLI, simulated-data builder, column recon
 └── AI_LEDGER.md

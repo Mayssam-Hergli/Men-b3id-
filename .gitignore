@@ -13,3 +13,6 @@ data/real/
 # BlackBox firmware
 .pio/
 blackbox/firmware/include/secrets.h
+
+# demo video build output (frames, audio, scratch)
+video/build/

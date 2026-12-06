@@ -86,6 +86,8 @@ not re-run for this README.
 | M1 | Tests | **46 passed** in 28.45 s | `python -m pytest -q` | CODE |
 | M2 | Merkle root (fake) | `012cab2ba69f11a587a891b9a551774d2e1927662987b71f21e6f4f218bd247f` (lab log gained a contact-tracing line); verdict counts, top suspect and replay unchanged | `python run.py fake_data outputs/fake` | SIMULATED-OURS |
 | M3 | Early warning (fake) | alarm run 5 of 12, day 9; contact tracing day 24 (28 Oct) from our simulated P-08; **15 days** | `outputs/fake/pitch_numbers.md` | SIMULATED-OURS |
+| M5 | Merkle root (fake), CSVs written with LF line endings on every OS | `2f937848f3761aacafe51d3b93f6257dd84127634e42f8c134d13d1738685708`; counts unchanged (7 contamination, 10 inconclusive, 15 days); 46 passed | `python synth.py fake_data`, `python run.py fake_data outputs/fake`, branch `final/demo-video` | SIMULATED-OURS |
+| V1 | Demo video | `video/ALETHEIA-demo.mp4`: 46.9 s, 1920×1080, 30 fps, H.264 + AAC, 8.6 MB | `ffprobe` | DOC |
 | M4 | Commits / Claude trailers | from `git rev-list --count HEAD` and `git log --format=%b \| grep -ci co-authored-by: claude` at merge time | git | DOC |
 
 ## Kept out of the README, and why
