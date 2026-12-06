@@ -1,0 +1,10 @@
+﻿target_code,panel,target_type,gram_sign,gram_shape
+E_coli_K1,MEningo-8 (panel fictif),bacteria,negative,bacilli
+Enterovirus,MEningo-8 (panel fictif),virus,,
+GBS,MEningo-8 (panel fictif),bacteria,positive,cocci
+HSV1,MEningo-8 (panel fictif),virus,,
+H_influenzae,MEningo-8 (panel fictif),bacteria,negative,bacilli
+Internal_Control,MEningo-8 (panel fictif),internal control,,
+L_monocytogenes,MEningo-8 (panel fictif),bacteria,positive,bacilli
+N_meningitidis,MEningo-8 (panel fictif),bacteria,negative,cocci
+S_pneumoniae,MEningo-8 (panel fictif),bacteria,positive,cocci

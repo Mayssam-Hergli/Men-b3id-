@@ -1,0 +1,21 @@
+﻿run_id,control_type,well,target_code,ct,detection_status,cn_hood
+RUN01,CN,A2,Contrôle négatif,,Non détecté,Hotte dédiée
+RUN01,CP,A1,Contrôle positif,24.1,Détecté,
+RUN02,CN,A2,Contrôle négatif,,Non détecté,Hotte dédiée
+RUN02,CP,A1,Contrôle positif,25.3,Détecté,
+RUN03,CN,A2,Contrôle négatif,,Non détecté,Hotte dédiée
+RUN03,CP,A1,Contrôle positif,23.8,Détecté,
+RUN04,CN,A2,Contrôle négatif,,Non détecté,Hotte dédiée
+RUN04,CP,A1,Contrôle positif,26.0,Détecté,
+RUN05,CN,A2,Contrôle négatif,,Non détecté,Hotte dédiée
+RUN05,CP,A1,Contrôle positif,24.8,Détecté,
+RUN06,CN,A2,Contrôle négatif,,Non détecté,Hotte dédiée
+RUN06,CP,A1,Contrôle positif,25.7,Détecté,
+RUN07,CN,A2,Contrôle négatif,,Non détecté,Hotte dédiée
+RUN07,CP,A1,Contrôle positif,24.5,Détecté,
+RUN08,CN,A2,Contrôle négatif,37.8,Détecté,Hotte dédiée
+RUN08,CP,A1,Contrôle positif,25.0,Détecté,
+RUN09,CN,A2,Contrôle négatif,,Non détecté,Hotte dédiée
+RUN09,CP,A1,Contrôle positif,,Non détecté,
+RUN10,CN,A2,Contrôle négatif,,Non détecté,Hotte dédiée
+RUN10,CP,A1,Contrôle positif,24.9,Détecté,

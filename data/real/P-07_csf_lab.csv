@@ -1,0 +1,81 @@
+﻿sample_id,csf_appearance,wbc,protein,glucose,gram,culture
+CSF001,Clair,9.0,0.53,0.66,Cocci Gram positif,En cours
+CSF002,Trouble,82.0,0.33,0.7,Aucun germe vu,Négative
+CSF003,Trouble,16.0,0.22,0.23,Cocci Gram positif,Négative
+CSF004,Clair,77.0,0.2,0.67,Aucun germe vu,Négative
+CSF005,Clair,14.0,0.15,0.53,Aucun germe vu,En cours
+CSF006,Clair,54.0,0.31,0.64,Bacilles Gram négatif,En cours
+CSF007,Hématique,16.0,0.69,0.66,Aucun germe vu,Positive
+CSF008,Hématique,15.0,,0.46,Non réalisé,Positive
+CSF009,Non renseigné,23.0,0.55,0.43,Aucun germe vu,Négative
+CSF010,Hématique,89.0,0.15,0.65,Aucun germe vu,Positive
+CSF011,Non renseigné,37.0,0.67,0.47,Aucun germe vu,Négative
+CSF012,Non renseigné,6.0,0.33,0.78,Aucun germe vu,Non réalisée
+CSF013,Clair,9.0,0.48,0.71,Aucun germe vu,Négative
+CSF014,Trouble,72.0,0.24,0.57,Aucun germe vu,En cours
+CSF015,Hématique,6.0,0.72,0.59,Aucun germe vu,Négative
+CSF016,Non renseigné,19.0,0.65,0.82,Non réalisé,Négative
+CSF017,Hématique,,0.43,0.77,Aucun germe vu,Négative
+CSF018,Trouble,66.0,0.44,0.85,Cocci Gram positif,Négative
+CSF019,Trouble,20.0,0.43,0.41,Aucun germe vu,Négative
+CSF020,Clair,84.0,0.4,0.67,Aucun germe vu,Négative
+CSF021,Clair,13.0,0.64,0.59,Aucun germe vu,Négative
+CSF022,Non renseigné,19.0,0.68,0.67,Aucun germe vu,Négative
+CSF023,Trouble,118.0,0.79,0.43,Aucun germe vu,Négative
+CSF024,Non renseigné,58.0,0.35,0.4,Aucun germe vu,En cours
+CSF025,Trouble,2.0,0.54,0.56,Aucun germe vu,Non réalisée
+CSF026,Clair,22.0,0.41,0.68,Non réalisé,Négative
+CSF027,Clair,11.0,0.8,0.62,Non réalisé,Négative
+CSF028,Trouble,5.0,0.47,0.99,Cocci Gram positif,Négative
+CSF029,Hématique,48.0,0.39,0.53,Non réalisé,Non réalisée
+CSF030,Trouble,19.0,0.74,0.73,Non réalisé,En cours
+CSF031,Clair,13.0,0.8,0.83,Cocci Gram positif,Négative
+CSF032,Hématique,120.0,0.5,0.4,Aucun germe vu,Négative
+CSF033,Clair,165.0,0.97,0.48,Aucun germe vu,Négative
+CSF034,Trouble,20.0,0.18,0.69,Diplocoques Gram négatif,Négative
+CSF035,Hématique,55.0,,0.56,Cocci Gram positif,Négative
+CSF036,Trouble,12.0,0.65,0.44,Cocci Gram positif,Positive
+CSF037,Non renseigné,117.0,1.38,0.43,Aucun germe vu,Positive
+CSF038,Non renseigné,24.0,0.51,0.74,Bacilles Gram négatif,En cours
+CSF039,Trouble,109.0,0.53,0.57,Aucun germe vu,Négative
+CSF040,Hématique,101.0,0.82,0.37,Non réalisé,Négative
+CSF041,Hématique,35.0,0.15,0.78,Diplocoques Gram négatif,Négative
+CSF042,Clair,112.0,0.51,0.6,Aucun germe vu,En cours
+CSF043,Clair,64.0,0.77,0.68,Diplocoques Gram négatif,Négative
+CSF044,Trouble,,0.39,0.51,Aucun germe vu,Non réalisée
+CSF045,Hématique,72.0,0.39,0.8,Aucun germe vu,En cours
+CSF046,Trouble,51.0,0.38,1.03,Cocci Gram positif,Négative
+CSF047,Trouble,11.0,0.69,0.63,Aucun germe vu,Négative
+CSF048,Non renseigné,26.0,0.39,0.73,Aucun germe vu,Négative
+CSF049,Clair,26.0,0.64,0.55,Aucun germe vu,Non réalisée
+CSF050,Non renseigné,65.0,0.34,0.75,Bacilles Gram négatif,Négative
+CSF051,Non renseigné,60.0,0.47,0.71,Cocci Gram positif,Négative
+CSF052,Clair,174.0,0.76,0.31,Aucun germe vu,Négative
+CSF053,Non renseigné,71.0,0.72,0.48,Aucun germe vu,Négative
+CSF054,Clair,119.0,0.88,0.56,Non réalisé,Négative
+CSF055,Non renseigné,30.0,0.67,0.84,Aucun germe vu,Négative
+CSF056,Clair,30.0,0.69,0.72,Aucun germe vu,Négative
+CSF057,Trouble,9.0,0.15,0.64,Aucun germe vu,Négative
+CSF058,Clair,12.0,1.03,0.34,Diplocoques Gram négatif,Négative
+CSF059,Trouble,19.0,0.47,0.49,Aucun germe vu,Négative
+CSF060,Non renseigné,21.0,0.27,0.72,Cocci Gram positif,En cours
+CSF061,Hématique,326.0,1.21,0.68,Aucun germe vu,Non réalisée
+CSF062,Hématique,68.0,,0.65,Bacilles Gram négatif,Négative
+CSF063,Clair,19.0,0.15,0.5,Aucun germe vu,Négative
+CSF064,Trouble,157.0,0.63,0.38,Aucun germe vu,Positive
+CSF065,Trouble,77.0,0.77,0.68,Bacilles Gram négatif,Négative
+CSF066,Clair,156.0,0.37,0.41,Aucun germe vu,Négative
+CSF067,Hématique,23.0,0.92,0.62,Aucun germe vu,Négative
+CSF068,Trouble,11.0,0.39,0.43,Cocci Gram positif,Positive
+CSF069,Non renseigné,,1.08,0.46,Cocci Gram positif,Négative
+CSF070,Non renseigné,18.0,0.74,0.62,Aucun germe vu,Négative
+CSF071,Trouble,24.0,0.47,0.72,Diplocoques Gram négatif,Négative
+CSF072,Trouble,33.0,0.85,0.43,Aucun germe vu,Positive
+CSF073,Non renseigné,59.0,0.47,0.69,Aucun germe vu,Négative
+CSF074,Clair,26.0,0.52,0.53,Aucun germe vu,En cours
+CSF075,Trouble,72.0,0.33,0.53,Aucun germe vu,Négative
+CSF076,Non renseigné,20.0,0.67,0.67,Aucun germe vu,Négative
+CSF077,Trouble,15.0,0.67,0.7,Aucun germe vu,Négative
+CSF078,Non renseigné,14.0,0.44,0.64,Cocci Gram positif,Négative
+CSF079,Clair,15.0,0.74,0.85,Cocci Gram positif,Non réalisée
+CSF080,Hématique,19.0,0.78,0.62,Bacilles Gram négatif,Négative

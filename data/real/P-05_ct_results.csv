@@ -1,0 +1,721 @@
+﻿test_id,target_code,ct,well,detection_status
+RUN01-CSF001,E_coli_K1,,C2,Non détecté
+RUN01-CSF001,Enterovirus,,C2,Non détecté
+RUN01-CSF001,GBS,,B2,Non détecté
+RUN01-CSF001,HSV1,,C2,Non détecté
+RUN01-CSF001,H_influenzae,,B2,Non détecté
+RUN01-CSF001,Internal_Control,31.7,H2,Détecté
+RUN01-CSF001,L_monocytogenes,,C2,Non détecté
+RUN01-CSF001,N_meningitidis,,B2,Non détecté
+RUN01-CSF001,S_pneumoniae,,B2,Non détecté
+RUN01-CSF002,E_coli_K1,,C3,Non détecté
+RUN01-CSF002,Enterovirus,,C3,Non détecté
+RUN01-CSF002,GBS,,B3,Non détecté
+RUN01-CSF002,HSV1,,C3,Non détecté
+RUN01-CSF002,H_influenzae,,B3,Non détecté
+RUN01-CSF002,Internal_Control,30.0,H3,Détecté
+RUN01-CSF002,L_monocytogenes,,C3,Non détecté
+RUN01-CSF002,N_meningitidis,,B3,Non détecté
+RUN01-CSF002,S_pneumoniae,,B3,Non détecté
+RUN01-CSF003,E_coli_K1,,C4,Non détecté
+RUN01-CSF003,Enterovirus,,C4,Non détecté
+RUN01-CSF003,GBS,,B4,Non détecté
+RUN01-CSF003,HSV1,,C4,Non détecté
+RUN01-CSF003,H_influenzae,,B4,Non détecté
+RUN01-CSF003,Internal_Control,31.1,H4,Détecté
+RUN01-CSF003,L_monocytogenes,,C4,Non détecté
+RUN01-CSF003,N_meningitidis,26.4,B4,Détecté
+RUN01-CSF003,S_pneumoniae,,B4,Non détecté
+RUN01-CSF004,E_coli_K1,,C5,Non détecté
+RUN01-CSF004,Enterovirus,,C5,Non détecté
+RUN01-CSF004,GBS,,B5,Non détecté
+RUN01-CSF004,HSV1,,C5,Non détecté
+RUN01-CSF004,H_influenzae,,B5,Non détecté
+RUN01-CSF004,Internal_Control,30.3,H5,Détecté
+RUN01-CSF004,L_monocytogenes,,C5,Non détecté
+RUN01-CSF004,N_meningitidis,,B5,Non détecté
+RUN01-CSF004,S_pneumoniae,,B5,Non détecté
+RUN01-CSF005,E_coli_K1,,C6,Non détecté
+RUN01-CSF005,Enterovirus,,C6,Non détecté
+RUN01-CSF005,GBS,,B6,Non détecté
+RUN01-CSF005,HSV1,,C6,Non détecté
+RUN01-CSF005,H_influenzae,,B6,Non détecté
+RUN01-CSF005,Internal_Control,30.7,H6,Détecté
+RUN01-CSF005,L_monocytogenes,,C6,Non détecté
+RUN01-CSF005,N_meningitidis,,B6,Non détecté
+RUN01-CSF005,S_pneumoniae,,B6,Non détecté
+RUN01-CSF006,E_coli_K1,,C7,Non détecté
+RUN01-CSF006,Enterovirus,,C7,Non détecté
+RUN01-CSF006,GBS,,B7,Non détecté
+RUN01-CSF006,HSV1,,C7,Non détecté
+RUN01-CSF006,H_influenzae,,B7,Non détecté
+RUN01-CSF006,Internal_Control,31.5,H7,Détecté
+RUN01-CSF006,L_monocytogenes,,C7,Non détecté
+RUN01-CSF006,N_meningitidis,,B7,Non détecté
+RUN01-CSF006,S_pneumoniae,29.2,B7,Détecté
+RUN01-CSF007,E_coli_K1,,C8,Non détecté
+RUN01-CSF007,Enterovirus,,C8,Non détecté
+RUN01-CSF007,GBS,,B8,Non détecté
+RUN01-CSF007,HSV1,,C8,Non détecté
+RUN01-CSF007,H_influenzae,,B8,Non détecté
+RUN01-CSF007,Internal_Control,29.1,H8,Détecté
+RUN01-CSF007,L_monocytogenes,,C8,Non détecté
+RUN01-CSF007,N_meningitidis,,B8,Non détecté
+RUN01-CSF007,S_pneumoniae,,B8,Non détecté
+RUN01-CSF008,E_coli_K1,,C1,Non détecté
+RUN01-CSF008,Enterovirus,,C1,Non détecté
+RUN01-CSF008,GBS,,B1,Non détecté
+RUN01-CSF008,HSV1,,C1,Non détecté
+RUN01-CSF008,H_influenzae,,B1,Non détecté
+RUN01-CSF008,Internal_Control,34.1,H1,Détecté
+RUN01-CSF008,L_monocytogenes,,C1,Non détecté
+RUN01-CSF008,N_meningitidis,,B1,Non détecté
+RUN01-CSF008,S_pneumoniae,,B1,Non détecté
+RUN02-CSF009,E_coli_K1,,C2,Non détecté
+RUN02-CSF009,Enterovirus,,C2,Non détecté
+RUN02-CSF009,GBS,,B2,Non détecté
+RUN02-CSF009,HSV1,,C2,Non détecté
+RUN02-CSF009,H_influenzae,,B2,Non détecté
+RUN02-CSF009,Internal_Control,28.8,H2,Détecté
+RUN02-CSF009,L_monocytogenes,,C2,Non détecté
+RUN02-CSF009,N_meningitidis,,B2,Non détecté
+RUN02-CSF009,S_pneumoniae,,B2,Non détecté
+RUN02-CSF010,E_coli_K1,,C3,Non détecté
+RUN02-CSF010,Enterovirus,,C3,Non détecté
+RUN02-CSF010,GBS,,B3,Non détecté
+RUN02-CSF010,HSV1,,C3,Non détecté
+RUN02-CSF010,H_influenzae,,B3,Non détecté
+RUN02-CSF010,Internal_Control,28.4,H3,Détecté
+RUN02-CSF010,L_monocytogenes,,C3,Non détecté
+RUN02-CSF010,N_meningitidis,,B3,Non détecté
+RUN02-CSF010,S_pneumoniae,,B3,Non détecté
+RUN02-CSF011,E_coli_K1,,C4,Non détecté
+RUN02-CSF011,Enterovirus,,C4,Non détecté
+RUN02-CSF011,GBS,,B4,Non détecté
+RUN02-CSF011,HSV1,,C4,Non détecté
+RUN02-CSF011,H_influenzae,33.5,B4,Détecté
+RUN02-CSF011,Internal_Control,32.5,H4,Détecté
+RUN02-CSF011,L_monocytogenes,,C4,Non détecté
+RUN02-CSF011,N_meningitidis,,B4,Non détecté
+RUN02-CSF011,S_pneumoniae,,B4,Non détecté
+RUN02-CSF012,E_coli_K1,,C5,Non détecté
+RUN02-CSF012,Enterovirus,,C5,Non détecté
+RUN02-CSF012,GBS,,B5,Non détecté
+RUN02-CSF012,HSV1,,C5,Non détecté
+RUN02-CSF012,H_influenzae,,B5,Non détecté
+RUN02-CSF012,Internal_Control,31.8,H5,Détecté
+RUN02-CSF012,L_monocytogenes,,C5,Non détecté
+RUN02-CSF012,N_meningitidis,,B5,Non détecté
+RUN02-CSF012,S_pneumoniae,,B5,Non détecté
+RUN02-CSF013,E_coli_K1,,C6,Non détecté
+RUN02-CSF013,Enterovirus,,C6,Non détecté
+RUN02-CSF013,GBS,,B6,Non détecté
+RUN02-CSF013,HSV1,,C6,Non détecté
+RUN02-CSF013,H_influenzae,,B6,Non détecté
+RUN02-CSF013,Internal_Control,31.6,H6,Détecté
+RUN02-CSF013,L_monocytogenes,,C6,Non détecté
+RUN02-CSF013,N_meningitidis,,B6,Non détecté
+RUN02-CSF013,S_pneumoniae,,B6,Non détecté
+RUN02-CSF014,E_coli_K1,,C7,Non détecté
+RUN02-CSF014,Enterovirus,,C7,Non détecté
+RUN02-CSF014,GBS,,B7,Non détecté
+RUN02-CSF014,HSV1,,C7,Non détecté
+RUN02-CSF014,H_influenzae,,B7,Non détecté
+RUN02-CSF014,Internal_Control,31.6,H7,Détecté
+RUN02-CSF014,L_monocytogenes,,C7,Non détecté
+RUN02-CSF014,N_meningitidis,37.6,B7,Détecté
+RUN02-CSF014,S_pneumoniae,,B7,Non détecté
+RUN02-CSF015,E_coli_K1,,C8,Non détecté
+RUN02-CSF015,Enterovirus,,C8,Non détecté
+RUN02-CSF015,GBS,,B8,Non détecté
+RUN02-CSF015,HSV1,,C8,Non détecté
+RUN02-CSF015,H_influenzae,,B8,Non détecté
+RUN02-CSF015,Internal_Control,30.5,H8,Détecté
+RUN02-CSF015,L_monocytogenes,,C8,Non détecté
+RUN02-CSF015,N_meningitidis,,B8,Non détecté
+RUN02-CSF015,S_pneumoniae,,B8,Non détecté
+RUN02-CSF016,E_coli_K1,,C1,Non détecté
+RUN02-CSF016,Enterovirus,,C1,Non détecté
+RUN02-CSF016,GBS,,B1,Non détecté
+RUN02-CSF016,HSV1,,C1,Non détecté
+RUN02-CSF016,H_influenzae,,B1,Non détecté
+RUN02-CSF016,Internal_Control,29.0,H1,Détecté
+RUN02-CSF016,L_monocytogenes,,C1,Non détecté
+RUN02-CSF016,N_meningitidis,,B1,Non détecté
+RUN02-CSF016,S_pneumoniae,,B1,Non détecté
+RUN03-CSF017,E_coli_K1,,C2,Non détecté
+RUN03-CSF017,Enterovirus,,C2,Non détecté
+RUN03-CSF017,GBS,,B2,Non détecté
+RUN03-CSF017,HSV1,,C2,Non détecté
+RUN03-CSF017,H_influenzae,,B2,Non détecté
+RUN03-CSF017,Internal_Control,30.6,H2,Détecté
+RUN03-CSF017,L_monocytogenes,,C2,Non détecté
+RUN03-CSF017,N_meningitidis,,B2,Non détecté
+RUN03-CSF017,S_pneumoniae,,B2,Non détecté
+RUN03-CSF018,E_coli_K1,,C3,Non détecté
+RUN03-CSF018,Enterovirus,,C3,Non détecté
+RUN03-CSF018,GBS,31.2,B3,Détecté
+RUN03-CSF018,HSV1,,C3,Non détecté
+RUN03-CSF018,H_influenzae,,B3,Non détecté
+RUN03-CSF018,Internal_Control,29.3,H3,Détecté
+RUN03-CSF018,L_monocytogenes,,C3,Non détecté
+RUN03-CSF018,N_meningitidis,,B3,Non détecté
+RUN03-CSF018,S_pneumoniae,,B3,Non détecté
+RUN03-CSF019,E_coli_K1,,C4,Non détecté
+RUN03-CSF019,Enterovirus,,C4,Non détecté
+RUN03-CSF019,GBS,,B4,Non détecté
+RUN03-CSF019,HSV1,,C4,Non détecté
+RUN03-CSF019,H_influenzae,,B4,Non détecté
+RUN03-CSF019,Internal_Control,32.2,H4,Détecté
+RUN03-CSF019,L_monocytogenes,,C4,Non détecté
+RUN03-CSF019,N_meningitidis,,B4,Non détecté
+RUN03-CSF019,S_pneumoniae,,B4,Non détecté
+RUN03-CSF020,E_coli_K1,,C5,Non détecté
+RUN03-CSF020,Enterovirus,,C5,Non détecté
+RUN03-CSF020,GBS,,B5,Non détecté
+RUN03-CSF020,HSV1,,C5,Non détecté
+RUN03-CSF020,H_influenzae,,B5,Non détecté
+RUN03-CSF020,Internal_Control,30.3,H5,Détecté
+RUN03-CSF020,L_monocytogenes,,C5,Non détecté
+RUN03-CSF020,N_meningitidis,,B5,Non détecté
+RUN03-CSF020,S_pneumoniae,,B5,Non détecté
+RUN03-CSF021,E_coli_K1,,C6,Non détecté
+RUN03-CSF021,Enterovirus,,C6,Non détecté
+RUN03-CSF021,GBS,,B6,Non détecté
+RUN03-CSF021,HSV1,,C6,Non détecté
+RUN03-CSF021,H_influenzae,,B6,Non détecté
+RUN03-CSF021,Internal_Control,29.1,H6,Détecté
+RUN03-CSF021,L_monocytogenes,,C6,Non détecté
+RUN03-CSF021,N_meningitidis,,B6,Non détecté
+RUN03-CSF021,S_pneumoniae,,B6,Non détecté
+RUN03-CSF022,E_coli_K1,34.8,C7,Détecté
+RUN03-CSF022,Enterovirus,,C7,Non détecté
+RUN03-CSF022,GBS,,B7,Non détecté
+RUN03-CSF022,HSV1,,C7,Non détecté
+RUN03-CSF022,H_influenzae,,B7,Non détecté
+RUN03-CSF022,Internal_Control,30.0,H7,Détecté
+RUN03-CSF022,L_monocytogenes,,C7,Non détecté
+RUN03-CSF022,N_meningitidis,,B7,Non détecté
+RUN03-CSF022,S_pneumoniae,,B7,Non détecté
+RUN03-CSF023,E_coli_K1,,C8,Non détecté
+RUN03-CSF023,Enterovirus,,C8,Non détecté
+RUN03-CSF023,GBS,,B8,Non détecté
+RUN03-CSF023,HSV1,,C8,Non détecté
+RUN03-CSF023,H_influenzae,,B8,Non détecté
+RUN03-CSF023,Internal_Control,31.2,H8,Détecté
+RUN03-CSF023,L_monocytogenes,,C8,Non détecté
+RUN03-CSF023,N_meningitidis,,B8,Non détecté
+RUN03-CSF023,S_pneumoniae,,B8,Non détecté
+RUN03-CSF024,E_coli_K1,,C1,Non détecté
+RUN03-CSF024,Enterovirus,,C1,Non détecté
+RUN03-CSF024,GBS,,B1,Non détecté
+RUN03-CSF024,HSV1,,C1,Non détecté
+RUN03-CSF024,H_influenzae,,B1,Non détecté
+RUN03-CSF024,Internal_Control,29.5,H1,Détecté
+RUN03-CSF024,L_monocytogenes,,C1,Non détecté
+RUN03-CSF024,N_meningitidis,,B1,Non détecté
+RUN03-CSF024,S_pneumoniae,39.3,B1,Détecté
+RUN04-CSF025,E_coli_K1,,C2,Non détecté
+RUN04-CSF025,Enterovirus,,C2,Non détecté
+RUN04-CSF025,GBS,,B2,Non détecté
+RUN04-CSF025,HSV1,,C2,Non détecté
+RUN04-CSF025,H_influenzae,,B2,Non détecté
+RUN04-CSF025,Internal_Control,29.1,H2,Détecté
+RUN04-CSF025,L_monocytogenes,,C2,Non détecté
+RUN04-CSF025,N_meningitidis,,B2,Non détecté
+RUN04-CSF025,S_pneumoniae,,B2,Non détecté
+RUN04-CSF026,E_coli_K1,,C3,Non détecté
+RUN04-CSF026,Enterovirus,,C3,Non détecté
+RUN04-CSF026,GBS,,B3,Non détecté
+RUN04-CSF026,HSV1,,C3,Non détecté
+RUN04-CSF026,H_influenzae,,B3,Non détecté
+RUN04-CSF026,Internal_Control,30.9,H3,Détecté
+RUN04-CSF026,L_monocytogenes,,C3,Non détecté
+RUN04-CSF026,N_meningitidis,,B3,Non détecté
+RUN04-CSF026,S_pneumoniae,,B3,Non détecté
+RUN04-CSF027,E_coli_K1,,C4,Non détecté
+RUN04-CSF027,Enterovirus,28.5,C4,Détecté
+RUN04-CSF027,GBS,,B4,Non détecté
+RUN04-CSF027,HSV1,,C4,Non détecté
+RUN04-CSF027,H_influenzae,,B4,Non détecté
+RUN04-CSF027,Internal_Control,30.9,H4,Détecté
+RUN04-CSF027,L_monocytogenes,,C4,Non détecté
+RUN04-CSF027,N_meningitidis,,B4,Non détecté
+RUN04-CSF027,S_pneumoniae,,B4,Non détecté
+RUN04-CSF028,E_coli_K1,,C5,Non détecté
+RUN04-CSF028,Enterovirus,,C5,Non détecté
+RUN04-CSF028,GBS,,B5,Non détecté
+RUN04-CSF028,HSV1,,C5,Non détecté
+RUN04-CSF028,H_influenzae,,B5,Non détecté
+RUN04-CSF028,Internal_Control,29.6,H5,Détecté
+RUN04-CSF028,L_monocytogenes,,C5,Non détecté
+RUN04-CSF028,N_meningitidis,,B5,Non détecté
+RUN04-CSF028,S_pneumoniae,,B5,Non détecté
+RUN04-CSF029,E_coli_K1,,C6,Non détecté
+RUN04-CSF029,Enterovirus,,C6,Non détecté
+RUN04-CSF029,GBS,,B6,Non détecté
+RUN04-CSF029,HSV1,,C6,Non détecté
+RUN04-CSF029,H_influenzae,,B6,Non détecté
+RUN04-CSF029,Internal_Control,29.7,H6,Détecté
+RUN04-CSF029,L_monocytogenes,,C6,Non détecté
+RUN04-CSF029,N_meningitidis,,B6,Non détecté
+RUN04-CSF029,S_pneumoniae,,B6,Non détecté
+RUN04-CSF030,E_coli_K1,,C7,Non détecté
+RUN04-CSF030,Enterovirus,,C7,Non détecté
+RUN04-CSF030,GBS,,B7,Non détecté
+RUN04-CSF030,HSV1,,C7,Non détecté
+RUN04-CSF030,H_influenzae,,B7,Non détecté
+RUN04-CSF030,Internal_Control,30.9,H7,Détecté
+RUN04-CSF030,L_monocytogenes,,C7,Non détecté
+RUN04-CSF030,N_meningitidis,,B7,Non détecté
+RUN04-CSF030,S_pneumoniae,,B7,Non détecté
+RUN04-CSF031,E_coli_K1,,C8,Non détecté
+RUN04-CSF031,Enterovirus,,C8,Non détecté
+RUN04-CSF031,GBS,,B8,Non détecté
+RUN04-CSF031,HSV1,,C8,Non détecté
+RUN04-CSF031,H_influenzae,,B8,Non détecté
+RUN04-CSF031,Internal_Control,28.0,H8,Détecté
+RUN04-CSF031,L_monocytogenes,,C8,Non détecté
+RUN04-CSF031,N_meningitidis,35.9,B8,Détecté
+RUN04-CSF031,S_pneumoniae,38.2,B8,Détecté
+RUN04-CSF032,E_coli_K1,,C1,Non détecté
+RUN04-CSF032,Enterovirus,,C1,Non détecté
+RUN04-CSF032,GBS,,B1,Non détecté
+RUN04-CSF032,HSV1,,C1,Non détecté
+RUN04-CSF032,H_influenzae,,B1,Non détecté
+RUN04-CSF032,Internal_Control,28.1,H1,Détecté
+RUN04-CSF032,L_monocytogenes,,C1,Non détecté
+RUN04-CSF032,N_meningitidis,,B1,Non détecté
+RUN04-CSF032,S_pneumoniae,,B1,Non détecté
+RUN05-CSF033,E_coli_K1,,C2,Non détecté
+RUN05-CSF033,Enterovirus,,C2,Non détecté
+RUN05-CSF033,GBS,,B2,Non détecté
+RUN05-CSF033,HSV1,,C2,Non détecté
+RUN05-CSF033,H_influenzae,,B2,Non détecté
+RUN05-CSF033,Internal_Control,29.3,H2,Détecté
+RUN05-CSF033,L_monocytogenes,,C2,Non détecté
+RUN05-CSF033,N_meningitidis,,B2,Non détecté
+RUN05-CSF033,S_pneumoniae,,B2,Non détecté
+RUN05-CSF034,E_coli_K1,,C3,Non détecté
+RUN05-CSF034,Enterovirus,,C3,Non détecté
+RUN05-CSF034,GBS,,B3,Non détecté
+RUN05-CSF034,HSV1,,C3,Non détecté
+RUN05-CSF034,H_influenzae,,B3,Non détecté
+RUN05-CSF034,Internal_Control,30.1,H3,Détecté
+RUN05-CSF034,L_monocytogenes,,C3,Non détecté
+RUN05-CSF034,N_meningitidis,,B3,Non détecté
+RUN05-CSF034,S_pneumoniae,,B3,Non détecté
+RUN05-CSF035,E_coli_K1,,C4,Non détecté
+RUN05-CSF035,Enterovirus,,C4,Non détecté
+RUN05-CSF035,GBS,,B4,Non détecté
+RUN05-CSF035,HSV1,,C4,Non détecté
+RUN05-CSF035,H_influenzae,,B4,Non détecté
+RUN05-CSF035,Internal_Control,31.0,H4,Détecté
+RUN05-CSF035,L_monocytogenes,,C4,Non détecté
+RUN05-CSF035,N_meningitidis,,B4,Non détecté
+RUN05-CSF035,S_pneumoniae,,B4,Non détecté
+RUN05-CSF036,E_coli_K1,,C5,Non détecté
+RUN05-CSF036,Enterovirus,,C5,Non détecté
+RUN05-CSF036,GBS,,B5,Non détecté
+RUN05-CSF036,HSV1,,C5,Non détecté
+RUN05-CSF036,H_influenzae,,B5,Non détecté
+RUN05-CSF036,Internal_Control,33.0,H5,Détecté
+RUN05-CSF036,L_monocytogenes,,C5,Non détecté
+RUN05-CSF036,N_meningitidis,,B5,Non détecté
+RUN05-CSF036,S_pneumoniae,,B5,Non détecté
+RUN05-CSF037,E_coli_K1,,C6,Non détecté
+RUN05-CSF037,Enterovirus,,C6,Non détecté
+RUN05-CSF037,GBS,,B6,Non détecté
+RUN05-CSF037,HSV1,,C6,Non détecté
+RUN05-CSF037,H_influenzae,,B6,Non détecté
+RUN05-CSF037,Internal_Control,32.0,H6,Détecté
+RUN05-CSF037,L_monocytogenes,,C6,Non détecté
+RUN05-CSF037,N_meningitidis,,B6,Non détecté
+RUN05-CSF037,S_pneumoniae,,B6,Non détecté
+RUN05-CSF038,E_coli_K1,,C7,Non détecté
+RUN05-CSF038,Enterovirus,,C7,Non détecté
+RUN05-CSF038,GBS,,B7,Non détecté
+RUN05-CSF038,HSV1,,C7,Non détecté
+RUN05-CSF038,H_influenzae,,B7,Non détecté
+RUN05-CSF038,Internal_Control,30.2,H7,Détecté
+RUN05-CSF038,L_monocytogenes,32.7,C7,Détecté
+RUN05-CSF038,N_meningitidis,,B7,Non détecté
+RUN05-CSF038,S_pneumoniae,,B7,Non détecté
+RUN05-CSF039,E_coli_K1,,C8,Non détecté
+RUN05-CSF039,Enterovirus,,C8,Non détecté
+RUN05-CSF039,GBS,,B8,Non détecté
+RUN05-CSF039,HSV1,,C8,Non détecté
+RUN05-CSF039,H_influenzae,,B8,Non détecté
+RUN05-CSF039,Internal_Control,30.5,H8,Détecté
+RUN05-CSF039,L_monocytogenes,,C8,Non détecté
+RUN05-CSF039,N_meningitidis,,B8,Non détecté
+RUN05-CSF039,S_pneumoniae,,B8,Non détecté
+RUN05-CSF040,E_coli_K1,,C1,Non détecté
+RUN05-CSF040,Enterovirus,,C1,Non détecté
+RUN05-CSF040,GBS,,B1,Non détecté
+RUN05-CSF040,HSV1,,C1,Non détecté
+RUN05-CSF040,H_influenzae,,B1,Non détecté
+RUN05-CSF040,Internal_Control,28.8,H1,Détecté
+RUN05-CSF040,L_monocytogenes,,C1,Non détecté
+RUN05-CSF040,N_meningitidis,,B1,Non détecté
+RUN05-CSF040,S_pneumoniae,,B1,Non détecté
+RUN06-CSF041,E_coli_K1,,C2,Non détecté
+RUN06-CSF041,Enterovirus,,C2,Non détecté
+RUN06-CSF041,GBS,,B2,Non détecté
+RUN06-CSF041,HSV1,,C2,Non détecté
+RUN06-CSF041,H_influenzae,,B2,Non détecté
+RUN06-CSF041,Internal_Control,30.5,H2,Détecté
+RUN06-CSF041,L_monocytogenes,,C2,Non détecté
+RUN06-CSF041,N_meningitidis,,B2,Non détecté
+RUN06-CSF041,S_pneumoniae,,B2,Non détecté
+RUN06-CSF042,E_coli_K1,,C3,Non détecté
+RUN06-CSF042,Enterovirus,,C3,Non détecté
+RUN06-CSF042,GBS,,B3,Non détecté
+RUN06-CSF042,HSV1,,C3,Non détecté
+RUN06-CSF042,H_influenzae,,B3,Non détecté
+RUN06-CSF042,Internal_Control,30.0,H3,Détecté
+RUN06-CSF042,L_monocytogenes,,C3,Non détecté
+RUN06-CSF042,N_meningitidis,,B3,Non détecté
+RUN06-CSF042,S_pneumoniae,,B3,Non détecté
+RUN06-CSF043,E_coli_K1,,C4,Non détecté
+RUN06-CSF043,Enterovirus,,C4,Non détecté
+RUN06-CSF043,GBS,,B4,Non détecté
+RUN06-CSF043,HSV1,36.9,C4,Détecté
+RUN06-CSF043,H_influenzae,,B4,Non détecté
+RUN06-CSF043,Internal_Control,31.0,H4,Détecté
+RUN06-CSF043,L_monocytogenes,,C4,Non détecté
+RUN06-CSF043,N_meningitidis,,B4,Non détecté
+RUN06-CSF043,S_pneumoniae,,B4,Non détecté
+RUN06-CSF044,E_coli_K1,,C5,Non détecté
+RUN06-CSF044,Enterovirus,,C5,Non détecté
+RUN06-CSF044,GBS,,B5,Non détecté
+RUN06-CSF044,HSV1,,C5,Non détecté
+RUN06-CSF044,H_influenzae,,B5,Non détecté
+RUN06-CSF044,Internal_Control,29.1,H5,Détecté
+RUN06-CSF044,L_monocytogenes,,C5,Non détecté
+RUN06-CSF044,N_meningitidis,,B5,Non détecté
+RUN06-CSF044,S_pneumoniae,,B5,Non détecté
+RUN06-CSF045,E_coli_K1,,C6,Non détecté
+RUN06-CSF045,Enterovirus,,C6,Non détecté
+RUN06-CSF045,GBS,,B6,Non détecté
+RUN06-CSF045,HSV1,,C6,Non détecté
+RUN06-CSF045,H_influenzae,,B6,Non détecté
+RUN06-CSF045,Internal_Control,31.4,H6,Détecté
+RUN06-CSF045,L_monocytogenes,,C6,Non détecté
+RUN06-CSF045,N_meningitidis,,B6,Non détecté
+RUN06-CSF045,S_pneumoniae,,B6,Non détecté
+RUN06-CSF046,E_coli_K1,,C7,Non détecté
+RUN06-CSF046,Enterovirus,,C7,Non détecté
+RUN06-CSF046,GBS,,B7,Non détecté
+RUN06-CSF046,HSV1,,C7,Non détecté
+RUN06-CSF046,H_influenzae,,B7,Non détecté
+RUN06-CSF046,Internal_Control,33.1,H7,Détecté
+RUN06-CSF046,L_monocytogenes,,C7,Non détecté
+RUN06-CSF046,N_meningitidis,,B7,Non détecté
+RUN06-CSF046,S_pneumoniae,,B7,Non détecté
+RUN06-CSF047,E_coli_K1,,C8,Non détecté
+RUN06-CSF047,Enterovirus,,C8,Non détecté
+RUN06-CSF047,GBS,,B8,Non détecté
+RUN06-CSF047,HSV1,,C8,Non détecté
+RUN06-CSF047,H_influenzae,,B8,Non détecté
+RUN06-CSF047,Internal_Control,30.3,H8,Détecté
+RUN06-CSF047,L_monocytogenes,,C8,Non détecté
+RUN06-CSF047,N_meningitidis,,B8,Non détecté
+RUN06-CSF047,S_pneumoniae,,B8,Non détecté
+RUN06-CSF048,E_coli_K1,,C1,Non détecté
+RUN06-CSF048,Enterovirus,,C1,Non détecté
+RUN06-CSF048,GBS,,B1,Non détecté
+RUN06-CSF048,HSV1,,C1,Non détecté
+RUN06-CSF048,H_influenzae,,B1,Non détecté
+RUN06-CSF048,Internal_Control,31.2,H1,Détecté
+RUN06-CSF048,L_monocytogenes,,C1,Non détecté
+RUN06-CSF048,N_meningitidis,,B1,Non détecté
+RUN06-CSF048,S_pneumoniae,,B1,Non détecté
+RUN07-CSF049,E_coli_K1,,C2,Non détecté
+RUN07-CSF049,Enterovirus,,C2,Non détecté
+RUN07-CSF049,GBS,,B2,Non détecté
+RUN07-CSF049,HSV1,,C2,Non détecté
+RUN07-CSF049,H_influenzae,,B2,Non détecté
+RUN07-CSF049,Internal_Control,31.7,H2,Détecté
+RUN07-CSF049,L_monocytogenes,,C2,Non détecté
+RUN07-CSF049,N_meningitidis,,B2,Non détecté
+RUN07-CSF049,S_pneumoniae,25.8,B2,Détecté
+RUN07-CSF050,E_coli_K1,,C3,Non détecté
+RUN07-CSF050,Enterovirus,,C3,Non détecté
+RUN07-CSF050,GBS,,B3,Non détecté
+RUN07-CSF050,HSV1,,C3,Non détecté
+RUN07-CSF050,H_influenzae,,B3,Non détecté
+RUN07-CSF050,Internal_Control,29.8,H3,Détecté
+RUN07-CSF050,L_monocytogenes,,C3,Non détecté
+RUN07-CSF050,N_meningitidis,,B3,Non détecté
+RUN07-CSF050,S_pneumoniae,,B3,Non détecté
+RUN07-CSF051,E_coli_K1,,C4,Non détecté
+RUN07-CSF051,Enterovirus,,C4,Non détecté
+RUN07-CSF051,GBS,,B4,Non détecté
+RUN07-CSF051,HSV1,,C4,Non détecté
+RUN07-CSF051,H_influenzae,,B4,Non détecté
+RUN07-CSF051,Internal_Control,30.9,H4,Détecté
+RUN07-CSF051,L_monocytogenes,,C4,Non détecté
+RUN07-CSF051,N_meningitidis,,B4,Non détecté
+RUN07-CSF051,S_pneumoniae,,B4,Non détecté
+RUN07-CSF052,E_coli_K1,,C5,Non détecté
+RUN07-CSF052,Enterovirus,,C5,Non détecté
+RUN07-CSF052,GBS,,B5,Non détecté
+RUN07-CSF052,HSV1,,C5,Non détecté
+RUN07-CSF052,H_influenzae,,B5,Non détecté
+RUN07-CSF052,Internal_Control,,H5,Non détecté
+RUN07-CSF052,L_monocytogenes,,C5,Non détecté
+RUN07-CSF052,N_meningitidis,,B5,Non détecté
+RUN07-CSF052,S_pneumoniae,,B5,Non détecté
+RUN07-CSF053,E_coli_K1,,C6,Non détecté
+RUN07-CSF053,Enterovirus,,C6,Non détecté
+RUN07-CSF053,GBS,,B6,Non détecté
+RUN07-CSF053,HSV1,,C6,Non détecté
+RUN07-CSF053,H_influenzae,,B6,Non détecté
+RUN07-CSF053,Internal_Control,30.7,H6,Détecté
+RUN07-CSF053,L_monocytogenes,,C6,Non détecté
+RUN07-CSF053,N_meningitidis,,B6,Non détecté
+RUN07-CSF053,S_pneumoniae,,B6,Non détecté
+RUN07-CSF054,E_coli_K1,,C7,Non détecté
+RUN07-CSF054,Enterovirus,,C7,Non détecté
+RUN07-CSF054,GBS,,B7,Non détecté
+RUN07-CSF054,HSV1,,C7,Non détecté
+RUN07-CSF054,H_influenzae,,B7,Non détecté
+RUN07-CSF054,Internal_Control,29.2,H7,Détecté
+RUN07-CSF054,L_monocytogenes,,C7,Non détecté
+RUN07-CSF054,N_meningitidis,,B7,Non détecté
+RUN07-CSF054,S_pneumoniae,,B7,Non détecté
+RUN07-CSF055,E_coli_K1,,C8,Non détecté
+RUN07-CSF055,Enterovirus,,C8,Non détecté
+RUN07-CSF055,GBS,,B8,Non détecté
+RUN07-CSF055,HSV1,,C8,Non détecté
+RUN07-CSF055,H_influenzae,38.7,B8,Détecté
+RUN07-CSF055,Internal_Control,30.5,H8,Détecté
+RUN07-CSF055,L_monocytogenes,,C8,Non détecté
+RUN07-CSF055,N_meningitidis,,B8,Non détecté
+RUN07-CSF055,S_pneumoniae,,B8,Non détecté
+RUN07-CSF056,E_coli_K1,,C1,Non détecté
+RUN07-CSF056,Enterovirus,,C1,Non détecté
+RUN07-CSF056,GBS,,B1,Non détecté
+RUN07-CSF056,HSV1,,C1,Non détecté
+RUN07-CSF056,H_influenzae,,B1,Non détecté
+RUN07-CSF056,Internal_Control,31.3,H1,Détecté
+RUN07-CSF056,L_monocytogenes,,C1,Non détecté
+RUN07-CSF056,N_meningitidis,,B1,Non détecté
+RUN07-CSF056,S_pneumoniae,,B1,Non détecté
+RUN08-CSF057,E_coli_K1,,C2,Non détecté
+RUN08-CSF057,Enterovirus,,C2,Non détecté
+RUN08-CSF057,GBS,,B2,Non détecté
+RUN08-CSF057,HSV1,,C2,Non détecté
+RUN08-CSF057,H_influenzae,,B2,Non détecté
+RUN08-CSF057,Internal_Control,33.0,H2,Détecté
+RUN08-CSF057,L_monocytogenes,,C2,Non détecté
+RUN08-CSF057,N_meningitidis,,B2,Non détecté
+RUN08-CSF057,S_pneumoniae,,B2,Non détecté
+RUN08-CSF058,E_coli_K1,,C3,Non détecté
+RUN08-CSF058,Enterovirus,,C3,Non détecté
+RUN08-CSF058,GBS,,B3,Non détecté
+RUN08-CSF058,HSV1,38.9,C3,Détecté
+RUN08-CSF058,H_influenzae,,B3,Non détecté
+RUN08-CSF058,Internal_Control,32.1,H3,Détecté
+RUN08-CSF058,L_monocytogenes,,C3,Non détecté
+RUN08-CSF058,N_meningitidis,,B3,Non détecté
+RUN08-CSF058,S_pneumoniae,,B3,Non détecté
+RUN08-CSF059,E_coli_K1,,C4,Non détecté
+RUN08-CSF059,Enterovirus,,C4,Non détecté
+RUN08-CSF059,GBS,,B4,Non détecté
+RUN08-CSF059,HSV1,,C4,Non détecté
+RUN08-CSF059,H_influenzae,,B4,Non détecté
+RUN08-CSF059,Internal_Control,34.2,H4,Détecté
+RUN08-CSF059,L_monocytogenes,,C4,Non détecté
+RUN08-CSF059,N_meningitidis,,B4,Non détecté
+RUN08-CSF059,S_pneumoniae,,B4,Non détecté
+RUN08-CSF060,E_coli_K1,,C5,Non détecté
+RUN08-CSF060,Enterovirus,,C5,Non détecté
+RUN08-CSF060,GBS,30.5,B5,Détecté
+RUN08-CSF060,HSV1,,C5,Non détecté
+RUN08-CSF060,H_influenzae,,B5,Non détecté
+RUN08-CSF060,Internal_Control,29.2,H5,Détecté
+RUN08-CSF060,L_monocytogenes,,C5,Non détecté
+RUN08-CSF060,N_meningitidis,,B5,Non détecté
+RUN08-CSF060,S_pneumoniae,,B5,Non détecté
+RUN08-CSF061,E_coli_K1,,C6,Non détecté
+RUN08-CSF061,Enterovirus,,C6,Non détecté
+RUN08-CSF061,GBS,,B6,Non détecté
+RUN08-CSF061,HSV1,,C6,Non détecté
+RUN08-CSF061,H_influenzae,,B6,Non détecté
+RUN08-CSF061,Internal_Control,32.0,H6,Détecté
+RUN08-CSF061,L_monocytogenes,,C6,Non détecté
+RUN08-CSF061,N_meningitidis,,B6,Non détecté
+RUN08-CSF061,S_pneumoniae,,B6,Non détecté
+RUN08-CSF062,E_coli_K1,,C7,Non détecté
+RUN08-CSF062,Enterovirus,,C7,Non détecté
+RUN08-CSF062,GBS,,B7,Non détecté
+RUN08-CSF062,HSV1,,C7,Non détecté
+RUN08-CSF062,H_influenzae,,B7,Non détecté
+RUN08-CSF062,Internal_Control,30.8,H7,Détecté
+RUN08-CSF062,L_monocytogenes,,C7,Non détecté
+RUN08-CSF062,N_meningitidis,,B7,Non détecté
+RUN08-CSF062,S_pneumoniae,,B7,Non détecté
+RUN08-CSF063,E_coli_K1,,C8,Non détecté
+RUN08-CSF063,Enterovirus,,C8,Non détecté
+RUN08-CSF063,GBS,,B8,Non détecté
+RUN08-CSF063,HSV1,,C8,Non détecté
+RUN08-CSF063,H_influenzae,,B8,Non détecté
+RUN08-CSF063,Internal_Control,34.2,H8,Détecté
+RUN08-CSF063,L_monocytogenes,,C8,Non détecté
+RUN08-CSF063,N_meningitidis,,B8,Non détecté
+RUN08-CSF063,S_pneumoniae,,B8,Non détecté
+RUN08-CSF064,E_coli_K1,,C1,Non détecté
+RUN08-CSF064,Enterovirus,,C1,Non détecté
+RUN08-CSF064,GBS,,B1,Non détecté
+RUN08-CSF064,HSV1,,C1,Non détecté
+RUN08-CSF064,H_influenzae,,B1,Non détecté
+RUN08-CSF064,Internal_Control,29.1,H1,Détecté
+RUN08-CSF064,L_monocytogenes,,C1,Non détecté
+RUN08-CSF064,N_meningitidis,,B1,Non détecté
+RUN08-CSF064,S_pneumoniae,,B1,Non détecté
+RUN09-CSF065,E_coli_K1,,C2,Non détecté
+RUN09-CSF065,Enterovirus,,C2,Non détecté
+RUN09-CSF065,GBS,,B2,Non détecté
+RUN09-CSF065,HSV1,,C2,Non détecté
+RUN09-CSF065,H_influenzae,,B2,Non détecté
+RUN09-CSF065,Internal_Control,29.1,H2,Détecté
+RUN09-CSF065,L_monocytogenes,,C2,Non détecté
+RUN09-CSF065,N_meningitidis,,B2,Non détecté
+RUN09-CSF065,S_pneumoniae,,B2,Non détecté
+RUN09-CSF066,E_coli_K1,,C3,Non détecté
+RUN09-CSF066,Enterovirus,34.1,C3,Détecté
+RUN09-CSF066,GBS,,B3,Non détecté
+RUN09-CSF066,HSV1,,C3,Non détecté
+RUN09-CSF066,H_influenzae,,B3,Non détecté
+RUN09-CSF066,Internal_Control,29.5,H3,Détecté
+RUN09-CSF066,L_monocytogenes,,C3,Non détecté
+RUN09-CSF066,N_meningitidis,,B3,Non détecté
+RUN09-CSF066,S_pneumoniae,,B3,Non détecté
+RUN09-CSF067,E_coli_K1,,C4,Non détecté
+RUN09-CSF067,Enterovirus,,C4,Non détecté
+RUN09-CSF067,GBS,,B4,Non détecté
+RUN09-CSF067,HSV1,,C4,Non détecté
+RUN09-CSF067,H_influenzae,,B4,Non détecté
+RUN09-CSF067,Internal_Control,26.9,H4,Détecté
+RUN09-CSF067,L_monocytogenes,,C4,Non détecté
+RUN09-CSF067,N_meningitidis,,B4,Non détecté
+RUN09-CSF067,S_pneumoniae,,B4,Non détecté
+RUN09-CSF068,E_coli_K1,,C5,Non détecté
+RUN09-CSF068,Enterovirus,,C5,Non détecté
+RUN09-CSF068,GBS,,B5,Non détecté
+RUN09-CSF068,HSV1,,C5,Non détecté
+RUN09-CSF068,H_influenzae,,B5,Non détecté
+RUN09-CSF068,Internal_Control,29.6,H5,Détecté
+RUN09-CSF068,L_monocytogenes,,C5,Non détecté
+RUN09-CSF068,N_meningitidis,,B5,Non détecté
+RUN09-CSF068,S_pneumoniae,,B5,Non détecté
+RUN09-CSF069,E_coli_K1,,C6,Non détecté
+RUN09-CSF069,Enterovirus,,C6,Non détecté
+RUN09-CSF069,GBS,,B6,Non détecté
+RUN09-CSF069,HSV1,,C6,Non détecté
+RUN09-CSF069,H_influenzae,,B6,Non détecté
+RUN09-CSF069,Internal_Control,29.2,H6,Détecté
+RUN09-CSF069,L_monocytogenes,,C6,Non détecté
+RUN09-CSF069,N_meningitidis,,B6,Non détecté
+RUN09-CSF069,S_pneumoniae,,B6,Non détecté
+RUN09-CSF070,E_coli_K1,,C7,Non détecté
+RUN09-CSF070,Enterovirus,,C7,Non détecté
+RUN09-CSF070,GBS,,B7,Non détecté
+RUN09-CSF070,HSV1,,C7,Non détecté
+RUN09-CSF070,H_influenzae,,B7,Non détecté
+RUN09-CSF070,Internal_Control,30.8,H7,Détecté
+RUN09-CSF070,L_monocytogenes,,C7,Non détecté
+RUN09-CSF070,N_meningitidis,,B7,Non détecté
+RUN09-CSF070,S_pneumoniae,,B7,Non détecté
+RUN09-CSF071,E_coli_K1,,C8,Non détecté
+RUN09-CSF071,Enterovirus,,C8,Non détecté
+RUN09-CSF071,GBS,,B8,Non détecté
+RUN09-CSF071,HSV1,,C8,Non détecté
+RUN09-CSF071,H_influenzae,,B8,Non détecté
+RUN09-CSF071,Internal_Control,31.1,H8,Détecté
+RUN09-CSF071,L_monocytogenes,,C8,Non détecté
+RUN09-CSF071,N_meningitidis,,B8,Non détecté
+RUN09-CSF071,S_pneumoniae,,B8,Non détecté
+RUN09-CSF072,E_coli_K1,,C1,Non détecté
+RUN09-CSF072,Enterovirus,,C1,Non détecté
+RUN09-CSF072,GBS,,B1,Non détecté
+RUN09-CSF072,HSV1,,C1,Non détecté
+RUN09-CSF072,H_influenzae,,B1,Non détecté
+RUN09-CSF072,Internal_Control,33.7,H1,Détecté
+RUN09-CSF072,L_monocytogenes,,C1,Non détecté
+RUN09-CSF072,N_meningitidis,39.1,B1,Détecté
+RUN09-CSF072,S_pneumoniae,,B1,Non détecté
+RUN10-CSF073,E_coli_K1,,C2,Non détecté
+RUN10-CSF073,Enterovirus,,C2,Non détecté
+RUN10-CSF073,GBS,,B2,Non détecté
+RUN10-CSF073,HSV1,,C2,Non détecté
+RUN10-CSF073,H_influenzae,,B2,Non détecté
+RUN10-CSF073,Internal_Control,32.1,H2,Détecté
+RUN10-CSF073,L_monocytogenes,,C2,Non détecté
+RUN10-CSF073,N_meningitidis,,B2,Non détecté
+RUN10-CSF073,S_pneumoniae,,B2,Non détecté
+RUN10-CSF074,E_coli_K1,,C3,Non détecté
+RUN10-CSF074,Enterovirus,,C3,Non détecté
+RUN10-CSF074,GBS,,B3,Non détecté
+RUN10-CSF074,HSV1,,C3,Non détecté
+RUN10-CSF074,H_influenzae,,B3,Non détecté
+RUN10-CSF074,Internal_Control,29.5,H3,Détecté
+RUN10-CSF074,L_monocytogenes,,C3,Non détecté
+RUN10-CSF074,N_meningitidis,,B3,Non détecté
+RUN10-CSF074,S_pneumoniae,,B3,Non détecté
+RUN10-CSF075,E_coli_K1,,C4,Non détecté
+RUN10-CSF075,Enterovirus,,C4,Non détecté
+RUN10-CSF075,GBS,,B4,Non détecté
+RUN10-CSF075,HSV1,,C4,Non détecté
+RUN10-CSF075,H_influenzae,,B4,Non détecté
+RUN10-CSF075,Internal_Control,29.0,H4,Détecté
+RUN10-CSF075,L_monocytogenes,,C4,Non détecté
+RUN10-CSF075,N_meningitidis,,B4,Non détecté
+RUN10-CSF075,S_pneumoniae,,B4,Non détecté
+RUN10-CSF076,E_coli_K1,,C5,Non détecté
+RUN10-CSF076,Enterovirus,,C5,Non détecté
+RUN10-CSF076,GBS,,B5,Non détecté
+RUN10-CSF076,HSV1,,C5,Non détecté
+RUN10-CSF076,H_influenzae,,B5,Non détecté
+RUN10-CSF076,Internal_Control,31.3,H5,Détecté
+RUN10-CSF076,L_monocytogenes,,C5,Non détecté
+RUN10-CSF076,N_meningitidis,,B5,Non détecté
+RUN10-CSF076,S_pneumoniae,,B5,Non détecté
+RUN10-CSF077,E_coli_K1,27.9,C6,Détecté
+RUN10-CSF077,Enterovirus,,C6,Non détecté
+RUN10-CSF077,GBS,,B6,Non détecté
+RUN10-CSF077,HSV1,,C6,Non détecté
+RUN10-CSF077,H_influenzae,,B6,Non détecté
+RUN10-CSF077,Internal_Control,28.3,H6,Détecté
+RUN10-CSF077,L_monocytogenes,,C6,Non détecté
+RUN10-CSF077,N_meningitidis,,B6,Non détecté
+RUN10-CSF077,S_pneumoniae,,B6,Non détecté
+RUN10-CSF078,E_coli_K1,,C7,Non détecté
+RUN10-CSF078,Enterovirus,,C7,Non détecté
+RUN10-CSF078,GBS,,B7,Non détecté
+RUN10-CSF078,HSV1,,C7,Non détecté
+RUN10-CSF078,H_influenzae,,B7,Non détecté
+RUN10-CSF078,Internal_Control,33.6,H7,Détecté
+RUN10-CSF078,L_monocytogenes,,C7,Non détecté
+RUN10-CSF078,N_meningitidis,,B7,Non détecté
+RUN10-CSF078,S_pneumoniae,,B7,Non détecté
+RUN10-CSF079,E_coli_K1,,C8,Non détecté
+RUN10-CSF079,Enterovirus,,C8,Non détecté
+RUN10-CSF079,GBS,,B8,Non détecté
+RUN10-CSF079,HSV1,,C8,Non détecté
+RUN10-CSF079,H_influenzae,,B8,Non détecté
+RUN10-CSF079,Internal_Control,32.5,H8,Détecté
+RUN10-CSF079,L_monocytogenes,,C8,Non détecté
+RUN10-CSF079,N_meningitidis,,B8,Non détecté
+RUN10-CSF079,S_pneumoniae,,B8,Non détecté
+RUN10-CSF080,E_coli_K1,,C1,Non détecté
+RUN10-CSF080,Enterovirus,,C1,Non détecté
+RUN10-CSF080,GBS,,B1,Non détecté
+RUN10-CSF080,HSV1,,C1,Non détecté
+RUN10-CSF080,H_influenzae,,B1,Non détecté
+RUN10-CSF080,Internal_Control,29.7,H1,Détecté
+RUN10-CSF080,L_monocytogenes,,C1,Non détecté
+RUN10-CSF080,N_meningitidis,,B1,Non détecté
+RUN10-CSF080,S_pneumoniae,,B1,Non détecté

@@ -1,0 +1,81 @@
+﻿sample_id,patient_id,age,department,fever,headache,neck_stiffness,immunosuppression,antibiotics
+CSF001,PAT001,18.0,Urgences,Oui,Non,Oui,Oui,Oui
+CSF002,PAT002,48.0,Urgences,Non,Oui,Oui,Oui,Oui
+CSF003,PAT003,5.0,Pédiatrie,Non,Oui,Non,Non,Oui
+CSF004,PAT004,12.0,Pédiatrie,Oui,Non,Oui,Oui,Non
+CSF005,PAT005,12.0,Réanimation,Oui,Non,Non documenté,Oui,Non
+CSF006,PAT006,24.0,Réanimation,Oui,Oui,Oui,Oui,Non
+CSF007,PAT007,35.0,Neurologie,Non,Non,Non documenté,Non,Oui
+CSF008,PAT008,24.0,Urgences,Oui,Oui,Oui,Non,Non
+CSF009,PAT009,0.0,Pédiatrie,Non,Oui,Oui,Oui,Non
+CSF010,PAT010,24.0,Réanimation,Oui,Non,Non,Non,Oui
+CSF011,PAT011,76.0,Réanimation,Non,Non,Non,Oui,Oui
+CSF012,PAT012,12.0,Urgences,Oui,Oui,Non documenté,Non,Oui
+CSF013,PAT013,12.0,Réanimation,Oui,Oui,Non documenté,Non,Non
+CSF014,PAT014,48.0,Urgences,Non,Oui,Non documenté,Oui,Non
+CSF015,PAT015,67.0,Urgences,Non,Non,Oui,Oui,Non
+CSF016,PAT016,12.0,Urgences,Oui,Non,Oui,Oui,Oui
+CSF017,PAT017,67.0,Neurologie,Oui,Oui,Non documenté,Non,Non
+CSF018,PAT018,35.0,Urgences,Oui,Oui,Oui,Non,Oui
+CSF019,PAT019,24.0,Urgences,Oui,Oui,Oui,Non,Oui
+CSF020,PAT020,24.0,Pédiatrie,Non,Oui,Non,Non,Oui
+CSF021,PAT021,24.0,Neurologie,Non,Non,Non documenté,Oui,Oui
+CSF022,PAT022,5.0,Urgences,Oui,Oui,Oui,Non,Oui
+CSF023,PAT023,48.0,Urgences,Non,Oui,Oui,Oui,Oui
+CSF024,PAT024,2.0,Pédiatrie,Non,Oui,Oui,Non,Oui
+CSF025,PAT025,67.0,Neurologie,Non,Non,Non documenté,Non,Oui
+CSF026,PAT026,18.0,Urgences,Non,Oui,Oui,Non,Oui
+CSF027,PAT027,24.0,Pédiatrie,Oui,Oui,Non documenté,Oui,Non
+CSF028,PAT028,12.0,Urgences,Oui,Non,Non documenté,Non,Non
+CSF029,PAT029,1.0,Réanimation,Non,Oui,Non documenté,Non,Non
+CSF030,PAT030,24.0,Urgences,Non,Oui,Oui,Oui,Non
+CSF031,PAT031,12.0,Pédiatrie,Non,Non,Oui,Non,Non
+CSF032,PAT032,35.0,Urgences,Oui,Non,Oui,Oui,Oui
+CSF033,PAT033,1.0,Réanimation,Oui,Non,Non documenté,Non,Non
+CSF034,PAT034,12.0,Réanimation,Oui,Oui,Non,Oui,Non
+CSF035,PAT035,48.0,Neurologie,Oui,Oui,Oui,Oui,Oui
+CSF036,PAT036,2.0,Pédiatrie,Oui,Non,Non,Oui,Non
+CSF037,PAT037,67.0,Réanimation,Non,Oui,Oui,Oui,Oui
+CSF038,PAT038,67.0,Réanimation,Non,Oui,Non,Oui,Oui
+CSF039,PAT039,18.0,Pédiatrie,Oui,Non,Non,Non,Oui
+CSF040,PAT040,2.0,Réanimation,Non,Oui,Non,Non,Non
+CSF041,PAT041,0.0,Réanimation,Oui,Non,Oui,Oui,Non
+CSF042,PAT042,12.0,Urgences,Non,Oui,Non,Oui,Non
+CSF043,PAT043,12.0,Pédiatrie,Non,Non,Oui,Non,Non
+CSF044,PAT044,35.0,Réanimation,Non,Non,Non,Non,Oui
+CSF045,PAT045,12.0,Pédiatrie,Non,Non,Non documenté,Oui,Non
+CSF046,PAT046,24.0,Réanimation,Non,Non,Non,Oui,Non
+CSF047,PAT047,5.0,Réanimation,Oui,Oui,Non documenté,Non,Oui
+CSF048,PAT048,5.0,Neurologie,Oui,Non,Non,Oui,Non
+CSF049,PAT049,0.0,Urgences,Oui,Non,Oui,Oui,Non
+CSF050,PAT050,18.0,Urgences,Non,Oui,Non,Non,Non
+CSF051,PAT051,5.0,Pédiatrie,Non,Non,Non,Oui,Non
+CSF052,PAT052,2.0,Urgences,Non,Oui,Non,Non,Non
+CSF053,PAT053,67.0,Pédiatrie,Oui,Oui,Non,Non,Non
+CSF054,PAT054,12.0,Neurologie,Non,Oui,Non documenté,Non,Non
+CSF055,PAT055,67.0,Neurologie,Non,Oui,Non,Oui,Non
+CSF056,PAT056,35.0,Neurologie,Oui,Non,Oui,Oui,Non
+CSF057,PAT057,67.0,Neurologie,Oui,Oui,Non,Non,Non
+CSF058,PAT058,0.0,Neurologie,Non,Non,Non,Oui,Non
+CSF059,PAT059,12.0,Réanimation,Oui,Oui,Non documenté,Oui,Oui
+CSF060,PAT060,24.0,Pédiatrie,Oui,Oui,Non,Oui,Oui
+CSF061,PAT061,35.0,Pédiatrie,Oui,Oui,Non,Oui,Oui
+CSF062,PAT062,76.0,Neurologie,Non,Oui,Oui,Oui,Oui
+CSF063,PAT063,48.0,Urgences,Oui,Non,Non documenté,Non,Non
+CSF064,PAT064,5.0,Neurologie,Non,Oui,Non,Non,Non
+CSF065,PAT065,35.0,Réanimation,Non,Non,Non,Non,Non
+CSF066,PAT066,35.0,Neurologie,Oui,Non,Non documenté,Non,Non
+CSF067,PAT067,18.0,Neurologie,Oui,Non,Non,Non,Non
+CSF068,PAT068,24.0,Pédiatrie,Oui,Oui,Non documenté,Non,Non
+CSF069,PAT069,18.0,Neurologie,Non,Oui,Oui,Non,Oui
+CSF070,PAT070,35.0,Réanimation,Non,Non,Non,Non,Non
+CSF071,PAT071,35.0,Urgences,Oui,Non,Oui,Oui,Oui
+CSF072,PAT072,35.0,Réanimation,Oui,Oui,Non,Oui,Non
+CSF073,PAT073,24.0,Pédiatrie,Non,Oui,Oui,Non,Oui
+CSF074,PAT074,67.0,Réanimation,Non,Non,Non,Non,Oui
+CSF075,PAT075,1.0,Urgences,Oui,Non,Non,Oui,Oui
+CSF076,PAT076,48.0,Réanimation,Oui,Oui,Oui,Non,Oui
+CSF077,PAT077,48.0,Neurologie,Non,Oui,Non documenté,Oui,Oui
+CSF078,PAT078,48.0,Pédiatrie,Oui,Oui,Oui,Oui,Non
+CSF079,PAT079,18.0,Urgences,Oui,Non,Non documenté,Non,Non
+CSF080,PAT080,48.0,Pédiatrie,Non,Oui,Non documenté,Oui,Oui

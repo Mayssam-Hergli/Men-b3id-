@@ -1,0 +1,45 @@
+﻿file,column,description
+SOURCE,Jeu_donnees_microbiologie_clinique_MAJ.xlsx,sheet=Donnees_PCR_longues; sha256=7a9b024379edaa625b676c6f96d7b6a38c2864055b46611d8b1423f8291e6d72
+SOURCE,converter,tools/import_long.py (column map: engine/config.py LONG)
+source,Run_ID,Identifiant du run PCR; 10 runs fictifs.
+source,Run_Date,Date du run.
+source,Panel,Panel multiplex fictif de détection de cibles associées aux infections neuroméningées; données pédagogiques.
+source,Operator,Code anonymisé de l'opérateur.
+source,Thermocycler,Identifiant fictif du thermocycleur.
+source,Kit_Lot,Lot fictif du kit.
+source,Extraction_Lot,Lot fictif du réactif d'extraction.
+source,Declared_Run_Status,Statut déclaré du run; à confronter aux contrôles.
+source,Threshold_Ct,Seuil illustratif du jeu de données (40); ne constitue pas une règle universelle.
+source,Record_Type,Échantillon ou Contrôle.
+source,Sample_ID,Identifiant fictif du prélèvement ou du contrôle.
+source,Patient_ID,Identifiant patient fictif; aucune donnée nominative réelle.
+source,Sample_Type,Type de prélèvement; ici LCR ou contrôle.
+source,Control_Type,CP = contrôle positif; CN = contrôle négatif; CI = contrôle interne du run.
+source,Target,Cible moléculaire; Internal_Control correspond au contrôle interne de l'échantillon.
+source,Well,Position fictive du puits.
+source,Ct,Valeur Ct; vide si aucun signal détecté. Ne pas remplacer automatiquement par 0.
+source,Detection_Status,Détecté / Non détecté selon la simulation.
+source,Reported_Result,Résultat rapporté simulé; à distinguer de l'interprétation clinique.
+source,Result_Status,Statut du rendu simulé.
+source,Addition_Hood,Zone/hotte d'ajout de l'échantillon ou du contrôle.
+source,CN_Hood,"Zone/hotte dédiée au contrôle négatif, renseignée pour les CN."
+source,Age_years,Âge fictif du patient en années.
+source,Department,Service clinique.
+source,Fever,Fièvre rapportée (Oui/Non).
+source,Headache,Céphalées rapportées (Oui/Non).
+source,Neck_stiffness,Raideur méningée rapportée; peut être non documentée.
+source,Immunosuppression,Immunodépression rapportée (Oui/Non).
+source,Antibiotics_before_sampling,Antibiothérapie avant prélèvement (Oui/Non).
+source,CSF_appearance,Aspect du LCR.
+source,CSF_WBC_cells_uL,Leucocytes du LCR par µL; quelques valeurs manquantes introduites.
+source,CSF_protein_g_L,Protéines du LCR en g/L; quelques valeurs manquantes introduites.
+source,CSF_glucose_g_L,Glucose du LCR en g/L.
+source,Gram_stain,Résultat de l'examen direct Gram.
+source,Culture_result,Résultat de culture.
+source,Ct_Interpretation_Note,Note pédagogique; un Ct tardif n'est pas une preuve de contamination.
+source,PCR_Ct_large,"Tableau pivoté : une ligne par échantillon, une colonne par cible; Ct vide si non détecté."
+source,PCR_Detection_large,Tableau pivoté des statuts Détecté/Non détecté par cible; utiliser conjointement avec PCR_Ct_large.
+source,PCR_QC_runs,Synthèse du contrôle CP/CN/CI au niveau du run selon les critères pédagogiques explicités.
+source,PCR_CI_echantillons,Contrôle interne individuel par échantillon; distinct du contrôle CI du run.
+source,PCR_Signaux_detectes,"Signaux détectés sur les cibles du panel, hors contrôle interne; repère Ct élevé uniquement pédagogique."
+source,Ct ≥ 35,Repère de lecture pédagogique uniquement; ne constitue pas un seuil clinique ou universel.

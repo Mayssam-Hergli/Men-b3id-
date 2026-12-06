@@ -1,0 +1,11 @@
+﻿run_id,run_date,panel,operator,thermocycler,kit_lot,extraction_lot,declared_status,threshold_ct
+RUN01,2026-10-05,MEningo-8 (panel fictif),OP_A,QS5-01,KIT-26A,EXT-26X,Validé,40
+RUN02,2026-10-08,MEningo-8 (panel fictif),OP_B,CFX96-02,KIT-26B,EXT-26Y,Validé,40
+RUN03,2026-10-11,MEningo-8 (panel fictif),OP_C,QS5-01,KIT-26C,EXT-26X,Validé,40
+RUN04,2026-10-14,MEningo-8 (panel fictif),OP_A,CFX96-02,KIT-26A,EXT-26Y,Validé,40
+RUN05,2026-10-17,MEningo-8 (panel fictif),OP_B,QS5-01,KIT-26B,EXT-26X,Validé,40
+RUN06,2026-10-20,MEningo-8 (panel fictif),OP_C,CFX96-02,KIT-26C,EXT-26Y,Validé,40
+RUN07,2026-10-23,MEningo-8 (panel fictif),OP_A,QS5-01,KIT-26A,EXT-26X,Validé,40
+RUN08,2026-10-26,MEningo-8 (panel fictif),OP_B,CFX96-02,KIT-26B,EXT-26Y,À vérifier,40
+RUN09,2026-10-29,MEningo-8 (panel fictif),OP_C,QS5-01,KIT-26C,EXT-26X,À vérifier,40
+RUN10,2026-11-01,MEningo-8 (panel fictif),OP_A,CFX96-02,KIT-26A,EXT-26Y,À vérifier,40
