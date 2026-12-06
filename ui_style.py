@@ -63,6 +63,9 @@ section[data-testid="stSidebar"] [role="radiogroup"] {{ gap:.15rem; }}
 .sub {{ font-family:{LABEL_FONT}; font-weight:700; font-size:.72rem; text-transform:uppercase; color:{NAVY}; margin-top:.4rem; }}
 .sim {{ color:{INK2}; font-size:.76rem; }}
 .tile {{ border-top:2px dashed {NAVY}; padding:12px 2px 4px; }}
+.lead, .stMarkdown p.lead {{ font-family:{BODY_FONT}; font-weight:900; font-size:clamp(1.9rem, 3.4vw, 3.2rem) !important; line-height:.95 !important; text-transform:uppercase;
+         letter-spacing:-.02em; color:{NAVY}; margin:.6rem 0 .4rem; }}
+.lead em {{ font-style:normal; color:{ORANGE}; }}
 .tile .v {{ font-family:{LABEL_FONT}; font-size:2.5rem; font-weight:800; color:{NAVY}; line-height:1; letter-spacing:-.02em; }}
 .tile .l {{ font-family:{LABEL_FONT}; font-size:.7rem; font-weight:800; color:{NAVY}; text-transform:uppercase; letter-spacing:.02em; margin-top:.45rem; }}
 .badge {{ display:inline-block; padding:2px 8px; font-family:{LABEL_FONT}; font-size:.68rem; font-weight:700; text-transform:uppercase;
