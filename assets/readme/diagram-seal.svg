@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 330" width="960" height="330" role="img" aria-labelledby="t d">
+  <title id="t">Merkle seal</title>
+  <desc id="d">Each input file and each verdict row is hashed with SHA-256. On the simulated dataset that is 9 files and 118 verdict rows. The hashes are folded into one Merkle root, a8a0954b…ff5536a1, printed on the report. Edit one Ct, delete a row or rewrite a verdict, and the root changes. The tamper test shows only P-05's hash changes when one Ct is edited.</desc>
+  <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#13355B"/></marker></defs>
+  <style>
+    text { font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #13355B; }
+    .k { font-size: 12px; font-weight: 700; letter-spacing: .08em; fill: #5b6b80; }
+    .h { font-size: 17px; font-weight: 700; }
+    .s { font-size: 13px; fill: #3d4c5e; }
+    .m { font-family: Consolas, "SFMono-Regular", Menlo, monospace; font-size: 13px; }
+    .box { fill: #F1F1F1; stroke: #13355B; stroke-width: 1.5; }
+    .line { stroke: #13355B; stroke-width: 1.8; fill: none; }
+  </style>
+  <rect x="1" y="1" width="958" height="328" fill="#ffffff" stroke="#C4CDD9" stroke-width="1.5"/>
+  <text class="k" x="32" y="38">SIMULATED DATASET (fake_data)</text>
+  <rect class="box" x="32" y="54" width="250" height="88"/>
+  <text class="h" x="48" y="82">9 input files</text><text class="s" x="48" y="104">P-00 … P-08, one SHA-256 each</text><text class="s" x="48" y="124">(seal.json → files)</text>
+  <rect class="box" x="32" y="160" width="250" height="88"/>
+  <text class="h" x="48" y="188">118 verdict rows</text><text class="s" x="48" y="210">one leaf per row of verdicts.csv</text><text class="s" x="48" y="230">each with its own Merkle proof</text>
+  <path class="line" d="M282 98 H330 V150 H360" marker-end="url(#a)"/><path class="line" d="M282 204 H330 V150"/>
+  <rect x="362" y="106" width="260" height="88" fill="#13355B"/>
+  <text x="378" y="136" style="fill:#F1F1F1;font-size:17px;font-weight:700">Merkle root</text>
+  <text x="378" y="160" class="m" style="fill:#F1F1F1">a8a0954b…ff5536a1</text>
+  <text x="378" y="180" style="fill:#C4CDD9;font-size:12px">printed on report.html / .pdf</text>
+  <path class="line" d="M622 150 H668" marker-end="url(#a)"/>
+  <rect class="box" x="670" y="54" width="258" height="194"/>
+  <text class="h" x="686" y="82">Anyone recomputes it</text>
+  <text class="s" x="686" y="108">edited Ct  → root changes</text>
+  <text class="s" x="686" y="130">deleted row → root changes</text>
+  <text class="s" x="686" y="152">rewritten verdict → root changes</text>
+  <text class="s" x="686" y="186">Tamper test: one Ct edited on a</text>
+  <text class="s" x="686" y="206">copy → only P-05's hash changes</text>
+  <text class="s" x="686" y="230" style="font-weight:700">Per file and per row, not per cell.</text>
+  <text class="s" x="32" y="290">Code: engine/seal.py. Tests: test_seal_detects_tampering, test_merkle_proof_reproduces_the_sealed_root_for_every_verdict,</text>
+  <text class="s" x="32" y="310">test_tamper_test_runs_on_a_copy_and_only_p05_changes. Root from `python run.py fake_data outputs`.</text>
+</svg>

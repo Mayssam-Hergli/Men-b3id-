@@ -38,7 +38,7 @@ not re-run for this README.
 | F9 | Replay alarm (fake) | hood H2 after **run 5 of 12** (R05, 2026-10-13), 4/19 unexpected, none elsewhere, p = 0.0199; **14 days before the last unexpected positive**; 3 came after it | B, `Replay:` line | SIMULATED-OURS |
 | F10 | Other replay alarms (fake) | 5 factor levels alarmed in total; `cn_blind_spot = yes` fires at the same run 5 (it is derived from the hood, AI_LEDGER #5) | B, `replay_alarms.csv` | SIMULATED-OURS |
 | F11 | Merkle root (fake) | `a8a0954bfdc641a2eb922d57fc4cf0c1ad55a4b80dfbc25e8be3d9b0ff5536a1` over 118 verdict rows + 9 input files | B, `seal.json` | SIMULATED-OURS |
-| F12 | What-if example (fake) | Body weight 0 → 4 of the 7 PROBABLE_CONTAMINATION become INCONCLUSIVE | AI_LEDGER #29 | SIMULATED-OURS, NOT RUN HERE (to reproduce in the app) |
+| F12 | What-if example (fake) | Body weight 0 → 4 of the 7 PROBABLE_CONTAMINATION become INCONCLUSIVE | AI_LEDGER #29 | SIMULATED-OURS; reproduced in the app: "4 verdicts that change", "−4 contamination calls" (T016, T036, T051, T055) |
 | W1 | Workshop data size | **80** tests, 10 runs, 720 Ct rows, 20 control rows | C, F, AI_LEDGER #6/#14 | SIMULATED-WORKSHOP |
 | W2 | Final calls (workshop) | NEGATIVE_RELIABLE 33 · INCONCLUSIVE 28 · NEGATIVE_LIMITED 17 · CONFIRMED_POSITIVE 2 · PROBABLE_CONTAMINATION 0 | C | SIMULATED-WORKSHOP |
 | W3 | Run audit (workshop) | RUN08 and RUN09 recomputed INVALID (lab: "À vérifier"); CN blind spot on 10 / 10 runs | C, AI_LEDGER #6/#19 | SIMULATED-WORKSHOP |
@@ -65,6 +65,14 @@ not re-run for this README.
 | B3 | BlackBox UV dose | 900 s (`esp32`), 60 s (`demo`) | `config.h` l.33–35 | CODE |
 | B4 | BlackBox event verifier | 5 tests: clean log passes; edited body, rehashed edit, other key, missing event caught; log generated in Python, not captured from a board | D, AI_LEDGER #25 | CODE |
 | B5 | BlackBox build | compiles with PlatformIO (`pio run -e esp32`, `-e demo`); **not flashed on real hardware** | AI_LEDGER #24 | NOT RUN HERE (no `pio` on this laptop) |
+| F13 | Before/after on screen (fake, "06 · Suspects") | hood H2 vs rest OR 20.4 · p 0.00262; inside each operator level OR 7.6 · p 0.00314 (exact MH, +0.5 correction); "PERSISTS" | app capture `suspects-simulated.jpg` | SIMULATED-OURS |
+| F14 | Radar pair (fake, "05 · Fingerprint radar") | T002 NM Ct 24.5, 5/5 CSF signs, score 0.00, CONFIRMED_POSITIVE · T113 NM Ct 40.5, 0/5 signs, splash from well 6, H2 ×1.4, blind spot, score 0.87, PROBABLE_CONTAMINATION | app capture `screen-radar.jpg` | SIMULATED-OURS |
+| F15 | Tamper test (fake) | T002 · NM set to not detected → root `238095b3…a8a89eefe`, only `P-05_ct_results.csv` "hash changed", T002 CONFIRMED_POSITIVE → NEGATIVE_LIMITED | app capture `tamper-after.jpg` | SIMULATED-OURS |
+| F16 | Plate twin R04 (fake) | T032 SP Ct 41.8 well 3 and T036 SP Ct 38.5 → probable contamination, T034 HI Ct 35.2 → inconclusive; "CN blind spot: H2" | app capture `screen-plate-twin.jpg`, twin feed text | SIMULATED-OURS |
+| F17 | Renaming test, standalone | `python tests/fake_p09.py fake_data` → "FAKE P-09 PASSED" | ran 6 Dec 2026 | CODE |
+| W8 | Before/after on screen (workshop) | operator controlled for cycler: OR 1.1 · p 0.563 → OR 1.2 · p 0.515, "NO_CRUDE_ASSOCIATION" | app capture `suspects-workshop.jpg` | SIMULATED-WORKSHOP |
+| Q1 | Quick start commands | all ran: `pip install -r requirements.txt`, `synth.py`, `run.py` (both datasets), `streamlit run app.py`, `pytest`, `fake_p09.py`, `recon.py data/real`, `tools/import_long.py` (to a temp folder), `tools/verify_ledger.py` | 6 Dec 2026, Windows 11, Python 3.13.14 | CODE |
+| Q2 | PDF report | `report/export.py` prints the PDF with headless Chrome or Edge if one is found | `report/export.py` l.186–198 | CODE |
 | L1 | AI ledger | 32 real entries (+5 format examples); status mix ✅/🔧/⏳ per row | `AI_LEDGER.md` | DOC |
 | G1 | Commits | 18 on `streamlit-digital-twin`: 13 by Mayssam Hergli, 5 by ymhamdi; 13 carry `Co-Authored-By: Claude` | `git shortlog -sne`, `git log --format=%b \| grep -ci co-authored-by: claude` | DOC |
 

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 300" width="960" height="300" role="img" aria-labelledby="t d">
+  <title id="t">BlackBox hood states</title>
+  <desc id="d">ALETHEIA flags a hood: the BlackBox turns red, QUARANTINED, and keeps that state across reboots. A UV run with the sash closed for the full dose, measured by the INA226 lamp current, moves it to yellow, AWAITING_CN. The next clean negative control from this hood turns it green, CLEAR; a dirty one sends it back to QUARANTINED. Every event is signed with Ed25519 and hash-chained.</desc>
+  <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#13355B"/></marker></defs>
+  <style>
+    text { font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #13355B; }
+    .h { font-size: 16px; font-weight: 700; }
+    .s { font-size: 13px; fill: #3d4c5e; }
+    .line { stroke: #13355B; stroke-width: 1.8; fill: none; }
+  </style>
+  <rect x="1" y="1" width="958" height="298" fill="#ffffff" stroke="#C4CDD9" stroke-width="1.5"/>
+  <rect x="32" y="40" width="190" height="58" fill="#F1F1F1" stroke="#13355B" stroke-width="1.5"/>
+  <text class="h" x="48" y="66">ALETHEIA</text><text class="s" x="48" y="86">flags a hood (MQTT cmd)</text>
+  <path class="line" d="M222 69 H262" marker-end="url(#a)"/>
+  <rect x="264" y="40" width="190" height="58" fill="#ffffff" stroke="#C62828" stroke-width="2.5"/>
+  <circle cx="284" cy="69" r="8" fill="#C62828"/><text class="h" x="300" y="66" style="fill:#C62828">QUARANTINED</text><text class="s" x="300" y="86">kept across reboots</text>
+  <path class="line" d="M454 69 H494" marker-end="url(#a)"/>
+  <rect x="496" y="40" width="190" height="58" fill="#ffffff" stroke="#A07A1C" stroke-width="2.5"/>
+  <circle cx="516" cy="69" r="8" fill="#E0B23A"/><text class="h" x="532" y="66" style="fill:#A07A1C">AWAITING_CN</text><text class="s" x="532" y="86">UV dose measured</text>
+  <path class="line" d="M686 69 H726" marker-end="url(#a)"/>
+  <rect x="728" y="40" width="200" height="58" fill="#ffffff" stroke="#23804A" stroke-width="2.5"/>
+  <circle cx="748" cy="69" r="8" fill="#23804A"/><text class="h" x="764" y="66" style="fill:#23804A">CLEAR</text><text class="s" x="764" y="86">next CN from this hood clean</text>
+  <path class="line" d="M590 98 V138 H360 V104" marker-end="url(#a)"/><text class="s" x="400" y="156">cmd "cn_dirty": back to QUARANTINED</text>
+  <text class="s" x="32" y="196" style="font-weight:700">UV counts only with the sash closed (reed switch): 900 s in the "esp32" build, 60 s in the "demo" build.</text>
+  <text class="s" x="32" y="220">Every event: Ed25519 signature made on the box, SHA-256 chain via "prev", declared "dropped_total" if the offline queue overflows.</text>
+  <text class="s" x="32" y="244">Thermal block (stands in for the cycler): 40–55 °C, firmware latch at 58 °C, KSD301 opens at 60 °C.</text>
+  <text class="s" x="32" y="272">Source: blackbox/README.md, blackbox/firmware/include/config.h. Compiles per AI_LEDGER #24; not flashed on hardware yet.</text>
+</svg>
