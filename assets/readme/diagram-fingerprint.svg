@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 460" width="960" height="460" role="img" aria-labelledby="t d">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 480" width="960" height="480" role="img" aria-labelledby="t d">
   <title id="t">Contamination Fingerprint</title>
   <desc id="d">Four clues are scored from 0 to 1 for every PCR positive: trace (late Ct), splash (a stronger same-target well or the positive control within 1.5 wells), body (CSF infection signs missing) and bench (hood enriched in low-support positives). Weighted 0.25, 0.20, 0.35 and 0.20 into one contamination score. Score 0.55 or more without antibiotics gives PROBABLE_CONTAMINATION; infection proof with a low score gives CONFIRMED_POSITIVE; everything else, and every invalid run, is INCONCLUSIVE.</desc>
   <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#13355B"/></marker></defs>
@@ -11,7 +11,7 @@
     .box { fill: #F1F1F1; stroke: #13355B; stroke-width: 1.5; }
     .line { stroke: #13355B; stroke-width: 1.8; fill: none; }
   </style>
-  <rect x="1" y="1" width="958" height="458" fill="#ffffff" stroke="#C4CDD9" stroke-width="1.5"/>
+  <rect x="1" y="1" width="958" height="478" fill="#ffffff" stroke="#C4CDD9" stroke-width="1.5"/>
   <text class="k" x="32" y="38">FOUR CLUES PER POSITIVE, EACH 0 TO 1</text>
   <g>
     <rect class="box" x="32" y="54" width="380" height="80"/><rect x="32" y="54" width="6" height="80" fill="#D9622B"/>
@@ -38,9 +38,10 @@
   <text class="s" x="732" y="102">score ≥ 0.55</text><text class="s" x="732" y="120">and no antibiotics</text>
   <rect x="718" y="192" width="210" height="80" fill="#ffffff" stroke="#23804A" stroke-width="2"/>
   <text x="732" y="218" style="font-size:13px;font-weight:700;fill:#23804A">CONFIRMED_POSITIVE</text>
-  <text class="s" x="732" y="240">culture / Gram proof, score &lt; 0.5</text><text class="s" x="732" y="258">or enough CSF signs, score &lt; 0.40</text>
+  <text class="s" x="732" y="240">culture / Gram proof, score &lt; 0.5</text><text class="s" x="732" y="258">or enough CSF signs, &lt; 0.40</text>
   <rect x="718" y="330" width="210" height="80" fill="#ffffff" stroke="#A07A1C" stroke-width="2"/>
   <text x="732" y="356" style="font-size:13px;font-weight:700;fill:#A07A1C">INCONCLUSIVE</text>
   <text class="s" x="732" y="378">everything else, every invalid run,</text><text class="s" x="732" y="396">antibiotics, discordant Gram</text>
-  <text class="s" x="32" y="440">Weights and thresholds: engine/config.py (W, SPLASH_DIST, SPLASH_MIN_DELTA_CT) and engine/rules.py. Antibiotics or immunosuppression never lead to contamination.</text>
+  <text class="s" x="32" y="440">Weights and thresholds: engine/config.py (W, SPLASH_DIST, SPLASH_MIN_DELTA_CT) and engine/rules.py.</text>
+  <text class="s" x="32" y="462">Antibiotics or immunosuppression never lead to contamination.</text>
 </svg>

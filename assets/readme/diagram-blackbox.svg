@@ -19,7 +19,7 @@
   <circle cx="516" cy="69" r="8" fill="#E0B23A"/><text class="h" x="532" y="66" style="fill:#A07A1C">AWAITING_CN</text><text class="s" x="532" y="86">UV dose measured</text>
   <path class="line" d="M686 69 H726" marker-end="url(#a)"/>
   <rect x="728" y="40" width="200" height="58" fill="#ffffff" stroke="#23804A" stroke-width="2.5"/>
-  <circle cx="748" cy="69" r="8" fill="#23804A"/><text class="h" x="764" y="66" style="fill:#23804A">CLEAR</text><text class="s" x="764" y="86">next CN from this hood clean</text>
+  <circle cx="748" cy="69" r="8" fill="#23804A"/><text class="h" x="764" y="66" style="fill:#23804A">CLEAR</text><text class="s" x="764" y="86">next CN clean</text>
   <path class="line" d="M590 98 V138 H360 V104" marker-end="url(#a)"/><text class="s" x="400" y="156">cmd "cn_dirty": back to QUARANTINED</text>
   <text class="s" x="32" y="196" style="font-weight:700">UV counts only with the sash closed (reed switch): 900 s in the "esp32" build, 60 s in the "demo" build.</text>
   <text class="s" x="32" y="220">Every event: Ed25519 signature made on the box, SHA-256 chain via "prev", declared "dropped_total" if the offline queue overflows.</text>
