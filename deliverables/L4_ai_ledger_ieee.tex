@@ -16,11 +16,11 @@
 \newcommand{\stRej}{\textcolor{rejc}{\textbf{Rejected}}}
 \newcommand{\stTbd}{\textcolor{tbdc}{\textbf{To verify}}}
 \newcommand{\code}[1]{\texttt{\scriptsize #1}}
-\newcolumntype{Lnum}{>{\raggedright\arraybackslash\bfseries}p{0.32cm}}
-\newcolumntype{Lprop}{>{\raggedright\arraybackslash}p{5.1cm}}
-\newcolumntype{Lver}{>{\raggedright\arraybackslash}p{6.1cm}}
-\newcolumntype{Lout}{>{\raggedright\arraybackslash}p{4.1cm}}
-\newcolumntype{Lown}{>{\centering\arraybackslash}p{0.55cm}}
+\newcolumntype{A}{>{\raggedright\arraybackslash\bfseries}p{0.32cm}}
+\newcolumntype{B}{>{\raggedright\arraybackslash}p{5.1cm}}
+\newcolumntype{D}{>{\raggedright\arraybackslash}p{6.1cm}}
+\newcolumntype{E}{>{\raggedright\arraybackslash}p{4.1cm}}
+\newcolumntype{G}{>{\centering\arraybackslash}p{0.55cm}}
 \newcommand{\ledgerhead}{\toprule \# & \textbf{Proposed by the AI} & \textbf{Verified how} & \textbf{Outcome} & \textbf{Own.}\\\midrule}
 
 \begin{document}
@@ -108,7 +108,7 @@ show the method:
 \begin{table*}[!t]\centering\scriptsize
 \caption{Session 1 --- Building the Engine (5 Dec 2026, Night)}\label{tab:s1}
 \rowcolors{2}{white}{paper}
-\begin{tabular}{@{}Lnum Lprop Lver Lout Lown@{}}\ledgerhead
+\begin{tabular}{@{}ABDEG@{}}\ledgerhead
 1 & Exact stratified test (convolution of per-stratum hypergeometrics, exact CMH) instead of CMH $\chi^2$ or permutations. & Unit test vs.\ Fisher with one stratum; R's documented \code{mantelhaen.test} exact example (S=16, $p$=0.03994); brute force (max diff.\ $3\times10^{-17}$); statsmodels asymptotic CMH (same direction; off on small counts). & \stKept. R not run locally; value from R's help page. & Y\\
 2 & Circularity warning: the bench axis reuses the hood; add a verdict-free outcome as sensitivity check. & Fake: H2 (8/58, $p$=0.0026) vs.\ well 7 (4/12, $p$=0.0019), H2 rank 2. Workshop: none vs.\ well B7 (2/10, BH $q$=1). Both shown. & \stTbd\ team agreement on pitching H2 + sensitivity. & M+Y\\
 3 & ``Disappears'' rule: stratified log-OR $<$ 50\% of crude; loss of significance alone = low power. & Confounded-operator unit test; sweep: 0.25 and 0.5 identical on both datasets; 0.75 flips 3 panel pairs; H2 unchanged. & \stFixed\ kept at 0.5, now justified and documented as our convention. & Y\\
@@ -127,7 +127,7 @@ show the method:
 \begin{table*}[!t]\centering\scriptsize
 \caption{Sessions 2--4 --- Workshop Data, Verification Pass, BlackBox Firmware (6 Dec 2026)}\label{tab:s24}
 \rowcolors{2}{white}{paper}
-\begin{tabular}{@{}Lnum Lprop Lver Lout Lown@{}}\ledgerhead
+\begin{tabular}{@{}ABDEG@{}}\ledgerhead
 13 & \code{data/real} is the workshop dataset (10 runs, 80 CSF, fictitious panel), not the challenge files. & Read workbook sheets and notebook; searched the disk. & \stKept\ fact. & M\\
 14 & Long-table adapter to P-00\ldots P-07. & 80 tests, 720 Ct, 20 controls = sheet counts; unit test. & \stKept & M\\
 15 & Gram concordance: a Gram stain supports a target only if morphology matches; discordant gives INCONCLUSIVE. & 3 workshop cases (CSF003, 006, 038) were wrongly CONFIRMED before; two unit tests. & \stTbd\ biology check of the morphology table. & M\\
@@ -148,7 +148,7 @@ show the method:
 \begin{table*}[!t]\centering\scriptsize
 \caption{Sessions 5--6 --- Digital Twin, Dashboard, Pitch Numbers (6 Dec 2026)}\label{tab:s56}
 \rowcolors{2}{white}{paper}
-\begin{tabular}{@{}Lnum Lprop Lver Lout Lown@{}}\ledgerhead
+\begin{tabular}{@{}ABDEG@{}}\ledgerhead
 27 & Lab replay is a view of engine output, not a new analysis. & Totals equal \code{verdicts.csv}; one feed line per alarm and per positive (unit test). & \stKept; caveat on screen (final verdicts shown during replay). & Y\\
 28 & Amplification curves rebuilt from Ct. & Crossing = Ct to $10^{-12}$, single crossing (unit test). & \stFixed\ AI caption implied late curve = contamination (contradicts E1); rewritten. Illustration only. & Y\\
 29 & What-if on weights and thresholds. & Three unit tests (in-memory only, restored on error, no write-back); body weight 0 moves 4 of 7 contamination calls. & \stFixed\ thread-safety flaw: one engine lock now guards all runs. & Y\\
