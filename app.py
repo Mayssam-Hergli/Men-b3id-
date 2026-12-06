@@ -31,7 +31,9 @@ def folder_signature(folder):
 
 @st.cache_resource(show_spinner="Running ALETHEIA pipeline...")
 def run_cached(folder, sig):
-    return pipeline.run(folder)
+    from twin import ENGINE_LOCK          # never interleave with a what-if (it patches engine thresholds)
+    with ENGINE_LOCK:
+        return pipeline.run(folder)
 
 
 def save_uploads(files):

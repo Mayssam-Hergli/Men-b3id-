@@ -22,7 +22,9 @@ from ui_style import (SURF, PAGE, INK, INK2, MUTED, GRID, AXIS, CAT, STATUS, CAL
 
 FACTOR_OF = {"dept": "dept", "operator": "operator", "hood": "hood", "cycler": "cycler"}   # flow stage -> stats factor
 SPEED = {"slow": 2.6, "normal": 1.6, "fast": 0.9}
-_LOCK = threading.Lock()
+# One lock for every engine run in this process: the what-if patches thresholds inside engine.rules, so a pipeline
+# run (app.run_cached, the tamper test) must never interleave with it.
+ENGINE_LOCK = threading.Lock()
 _MEMO = {}
 
 
@@ -478,6 +480,15 @@ def st_setup(R, VB, r, hood_col, target):
                 unsafe_allow_html=True)
 
 
+AMP_THRESHOLD, AMP_SLOPE = 0.1, 1.5
+
+
+def amp_curve(cycles, ct):
+    """ILLUSTRATION ONLY (the data has Ct, not fluorescence): a logistic curve that crosses the fluorescence
+    threshold exactly at the measured Ct. 1/(1+exp(-(c-m)/s)) = 0.1 at c = Ct  <=>  m = Ct + s*ln(9)."""
+    return 1 / (1 + np.exp(-(np.asarray(cycles, dtype=float) - (ct + AMP_SLOPE * np.log(1 / AMP_THRESHOLD - 1))) / AMP_SLOPE))
+
+
 def st_amplification(R, r):
     st.markdown(f"#### Amplification on **{esc(r.get(C['cycler'], 'the thermocycler'))}**")
     wide, kinds = R["wide"], R["kinds"]
@@ -487,7 +498,7 @@ def st_amplification(R, r):
     row = wide.loc[r["test_id"]] if r["test_id"] in wide.index else pd.Series(dtype=float)
     hits = row.dropna()
     for j, (t, ct) in enumerate(hits.items()):
-        y = 1 / (1 + np.exp(-(cyc - (ct + 1.5 * np.log(9))) / 1.5))
+        y = amp_curve(cyc, ct)
         ic = kinds.get(t) == "ic"
         fig.add_trace(go.Scatter(x=cyc, y=y, name=f"{t} (Ct {ct:.1f})", mode="lines",
                                  line=dict(color=MUTED if ic else CAT[(j + 1) % len(CAT)], width=2, dash="dot" if ic else "solid")))
@@ -497,14 +508,15 @@ def st_amplification(R, r):
     for _, c in cp.iterrows():
         v = pd.to_numeric(c[C["ct"]], errors="coerce")
         if pd.notna(v):
-            fig.add_trace(go.Scatter(x=cyc, y=1 / (1 + np.exp(-(cyc - (v + 1.5 * np.log(9))) / 1.5)), name=f"CP {c[C['t_code']]} (Ct {v:.1f})",
+            fig.add_trace(go.Scatter(x=cyc, y=amp_curve(cyc, v), name=f"CP {c[C['t_code']]} (Ct {v:.1f})",
                                      mode="lines", line=dict(color=INK2, width=1, dash="dash")))
-    fig.add_hline(y=.1, line=dict(color=STATUS["warning"], width=1, dash="dot"), annotation_text="fluorescence threshold", annotation_font_color=MUTED)
+    fig.add_hline(y=AMP_THRESHOLD, line=dict(color=STATUS["warning"], width=1, dash="dot"), annotation_text="fluorescence threshold", annotation_font_color=MUTED)
     fig.add_vline(x=thr, line=dict(color=STATUS["critical"], width=1.5), annotation_text=f"detection limit Ct {thr:g}", annotation_font_color=MUTED)
     st.plotly_chart(layout(fig, 330, xaxis_title="cycle", yaxis_title="normalised fluorescence", legend=dict(orientation="h", y=1.15)),
                     width="stretch", config={"displayModeBar": False})
     st.caption("Curves are reconstructed from the Ct values for illustration (the data holds Ct, not raw fluorescence). "
-               "A late curve (Ct > 32) is what a tiny constant dose of contaminant DNA looks like: the Trace axis.")
+               "A late curve (Ct > 32) means little DNA: a contaminant trace, or a real infection with a low load. "
+               "It is one clue (the Trace axis), never a verdict on its own.")
 
 
 def st_qc(R, r):
@@ -585,7 +597,7 @@ def st_seal(R, r):
 @contextlib.contextmanager
 def patched(**kw):
     """Temporarily override thresholds inside engine.rules (it imported them by name from config)."""
-    with _LOCK:
+    with ENGINE_LOCK:
         old = {k: getattr(rules, k) for k in kw}
         try:
             for k, v in kw.items(): setattr(rules, k, v)
@@ -715,7 +727,8 @@ def run_tampered(R, folder, tid, target, new_ct):
             w = word(new_ct > 0)
             if len(w): df.loc[m, C["detection"]] = w.iloc[0]
         df.to_csv(p, index=False, encoding="utf-8-sig")
-        R2 = pipeline.run(tmp, with_stats=False)
+        with ENGINE_LOCK:
+            R2 = pipeline.run(tmp, with_stats=False)
         if not R2["ok"]:
             return dict(root="(pipeline blocked)", files={}, changes=pd.DataFrame(), what="tampered data failed the schema gate")
         a, b = R["verdicts"], R2["verdicts"]
