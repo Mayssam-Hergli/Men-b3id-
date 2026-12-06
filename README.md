@@ -11,11 +11,22 @@ so nobody can rewrite them afterwards.
 ```bash
 pip install -r requirements.txt
 python run.py <data_folder> outputs        # verdicts.csv + report.html/pdf + all tables
-streamlit run app.py                       # the cockpit (open http://localhost:8501, ?page=4 opens a page directly)
+streamlit run app.py                       # the cockpit; opens on the digital twin (?page=0), ?page=4 opens a page directly
 ```
 
 There's no real data yet? `python synth.py fake_data` builds a synthetic dataset with planted truths.
 Tests: `pytest` (12 tests, ~45 s).
+
+## The demo: ⓪ Digital twin (`twin.py`)
+
+The cockpit opens on a digital twin of the lab, driven by the real pipeline output:
+
+| Tab | What it shows |
+|---|---|
+| 🏭 Lab replay | ▶ Play: runs in date order. Samples flow ward → operator → hood → thermocycler → run QC → verdict; the plate of the current run; a control-room feed (QC failures, CN blind spots, positives, lab log, alarms); the alarm monitor (past data only) |
+| 🧪 Follow one sample | One test through 8 stations: reception, CSF lab, setup & plate, amplification (curves rebuilt from Ct), run QC, fingerprint, verdict, and its Merkle proof |
+| 🎛 What-if | Move the weights and thresholds, re-run the verdict engine, see which verdicts move (nothing is saved) |
+| 🔏 Tamper test | Change one Ct in P-05 (pipeline re-runs on a copy) or rewrite one verdict: the Merkle root changes |
 
 ## What you get in `outputs/`
 

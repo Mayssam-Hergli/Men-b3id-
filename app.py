@@ -13,59 +13,10 @@ from engine.seal import merkle
 
 st.set_page_config(page_title="ALETHEIA", page_icon="⚖", layout="wide")
 
-# ------------------------------------------------------------------ look & feel (dark cockpit)
-SURF, PAGE, INK, INK2, MUTED, GRID, AXIS = "#1a1a19", "#0d0d0d", "#f0efec", "#c3c2b7", "#898781", "#2c2c2a", "#383835"
-CAT = ["#3987e5", "#d95926", "#199e70", "#c98500", "#d55181", "#008300", "#9085e9", "#e66767"]  # fixed order
-STATUS = {"good": "#0ca30c", "warning": "#fab219", "serious": "#ec835a", "critical": "#d03b3b", "muted": MUTED}
-CALL = {  # verdict -> (icon, status colour, short label)   colour never alone: icon + label everywhere
-    "CONFIRMED_POSITIVE": ("✚", STATUS["critical"], "confirmed positive"),
-    "PROBABLE_CONTAMINATION": ("⚠", STATUS["warning"], "probable contamination"),
-    "INCONCLUSIVE": ("?", STATUS["serious"], "inconclusive"),
-    "NEGATIVE_LIMITED": ("◐", STATUS["muted"], "negative, limited"),
-    "NEGATIVE_RELIABLE": ("✓", STATUS["good"], "negative, reliable"),
-}
-SYMBOL = {"CONFIRMED_POSITIVE": "cross", "PROBABLE_CONTAMINATION": "triangle-up", "INCONCLUSIVE": "diamond",
-          "NEGATIVE_LIMITED": "circle-open", "NEGATIVE_RELIABLE": "circle"}
-
-st.markdown(f"""<style>
-.stApp {{ background: {PAGE}; }}
-section[data-testid="stSidebar"] {{ background: {SURF}; border-right: 1px solid rgba(255,255,255,.08); }}
-.tile {{ background:{SURF}; border:1px solid rgba(255,255,255,.10); border-radius:10px; padding:12px 14px; }}
-.tile .v {{ font-size:1.7rem; font-weight:650; color:{INK}; line-height:1.1; }}
-.tile .l {{ font-size:.78rem; color:{INK2}; text-transform:uppercase; letter-spacing:.04em; }}
-.badge {{ display:inline-block; padding:1px 8px; border-radius:999px; font-size:.78rem; font-weight:600;
-          border:1px solid rgba(255,255,255,.15); margin-right:4px; }}
-.sim {{ color:{MUTED}; font-size:.75rem; }}
-.headline {{ background:{SURF}; border-left:3px solid {STATUS['warning']}; padding:10px 14px; border-radius:6px; color:{INK}; }}
-</style>""", unsafe_allow_html=True)
-
-
-def layout(fig, h=380, **kw):
-    fig.update_layout(template="plotly_dark", paper_bgcolor=SURF, plot_bgcolor=SURF, height=h,
-                      font=dict(family="system-ui, -apple-system, Segoe UI, sans-serif", color=INK2, size=12),
-                      margin=dict(l=50, r=20, t=40, b=40), hoverlabel=dict(bgcolor=PAGE, font_color=INK), **kw)
-    fig.update_xaxes(gridcolor=GRID, linecolor=AXIS, zerolinecolor=AXIS)
-    fig.update_yaxes(gridcolor=GRID, linecolor=AXIS, zerolinecolor=AXIS)
-    return fig
-
-
-def tile(col, value, label):
-    col.markdown(f'<div class="tile"><div class="v">{value}</div><div class="l">{label}</div></div>', unsafe_allow_html=True)
-
-
-def badge(text, colour):
-    return f'<span class="badge" style="color:{colour}">{text}</span>'
-
-
-def call_badge(fc):
-    i, c, l = CALL.get(fc, ("•", MUTED, fc))
-    return badge(f"{i} {l}", c)
-
-
-def colour_map(values):
-    """Colour follows the entity (sorted, fixed slot order), never its rank on screen."""
-    vals = sorted(map(str, pd.Series(values).dropna().unique()))
-    return {v: CAT[i] if i < len(CAT) else MUTED for i, v in enumerate(vals)}
+# ------------------------------------------------------------------ look & feel (dark cockpit, shared with twin.py)
+from ui_style import (SURF, PAGE, INK, INK2, MUTED, GRID, AXIS, CAT, STATUS, CALL, SYMBOL,
+                      inject_css, layout, tile, badge, call_badge, colour_map)
+inject_css()
 
 
 # ------------------------------------------------------------------ data
@@ -91,16 +42,17 @@ def save_uploads(files):
     return d
 
 
-PAGES = ["① Data & schema gate", "② Verdicts", "③ Run audit", "④ Plate twin", "⑤ Fingerprint radar",
+PAGES = ["⓪ Digital twin", "① Data & schema gate", "② Verdicts", "③ Run audit", "④ Plate twin", "⑤ Fingerprint radar",
          "⑥ Suspects", "⑦ Replay", "⑧ Evidence map", "⑨ Family cluster", "⑩ Seal & report"]
+if "nav" not in st.session_state:                      # deep link: ?page=4 opens the plate twin, ?page=0 the digital twin
+    try:
+        st.session_state["nav"] = PAGES[min(max(int(st.query_params.get("page", 0)), 0), len(PAGES) - 1)]
+    except ValueError:
+        st.session_state["nav"] = PAGES[0]
 with st.sidebar:
     st.markdown("## ⚖ ALETHEIA")
     st.markdown('<div class="sim">Lie detector for PCR results · BIOCRYPT 1.0<br>Simulated data, not clinical.</div>', unsafe_allow_html=True)
-    try:                                               # deep link: ?page=4 opens the plate twin
-        start = min(max(int(st.query_params.get("page", 1)) - 1, 0), len(PAGES) - 1)
-    except ValueError:
-        start = 0
-    page = st.radio("Page", PAGES, index=start, label_visibility="collapsed")
+    page = st.radio("Page", PAGES, key="nav", label_visibility="collapsed")
     st.divider()
     candidates = [p for p in ["data/real", "fake_data"] if os.path.isdir(p) and any(f.endswith(".csv") for f in os.listdir(p))]
     folder = st.selectbox("Dataset folder", candidates + ["(other path)"], index=0 if candidates else 0)
@@ -117,7 +69,7 @@ R = run_cached(folder, folder_signature(folder))
 issues = pd.DataFrame(R["issues"])
 
 # ================================================================== ① data & schema gate
-if page == PAGES[0]:
+if page == PAGES[1]:
     st.title("Data & schema gate")
     st.caption(f"Folder: `{folder}`. Every file, column, type, key and join is checked before any verdict.")
     c1, c2, c3, c4 = st.columns(4)
@@ -146,8 +98,13 @@ V, B, Q, S, RP = R["verdicts"], R["big"], R["run_audit"], R["stats"], R["replay"
 VB = V.merge(B, left_on="test_id", right_on=C["test"], how="left", suffixes=("", "_b"))
 HOOD_COL = colour_map(pd.concat([B[C["hood"]], pd.Series([h for x in Q["cn_hoods"] for h in x])]).astype(str))
 
+# ================================================================== ⓪ digital twin
+if page == PAGES[0]:
+    import twin
+    twin.render(R, VB, HOOD_COL, folder, PAGES)
+
 # ================================================================== ② verdicts
-if page == PAGES[1]:
+elif page == PAGES[2]:
     st.title("Verdicts")
     counts = V["final_call"].value_counts()
     cols = st.columns(len(CALL))
@@ -180,7 +137,7 @@ if page == PAGES[1]:
     st.markdown("**Evidence.** " + " · ".join(f"`{e.strip()}`" for e in str(r["evidence"]).split(";")))
 
 # ================================================================== ③ run audit
-elif page == PAGES[2]:
+elif page == PAGES[3]:
     st.title("Run audit")
     st.caption("Run status recomputed from CP (all targets must light up) and CN (no target may light up), "
                "compared with the lab's declared status. A clean CN only proves ITS OWN hood stayed clean.")
@@ -220,7 +177,7 @@ elif page == PAGES[2]:
             st.dataframe(log, width="stretch", hide_index=True)
 
 # ================================================================== ④ plate twin
-elif page == PAGES[3]:
+elif page == PAGES[4]:
     st.title("Plate twin")
     st.caption("Each well of the run: colour = setup hood, size = signal strength (lower Ct = bigger), symbol + icon = our verdict. "
                f"CP/CN wells outlined. Dashed ring = splash reach ({SPLASH_DIST:g} wells).")
@@ -276,7 +233,7 @@ elif page == PAGES[3]:
             st.markdown(f"{call_badge(r['final_call'])} **{r['test_id']}** · well {r[C['well']]} · hood {r[C['hood']]} · {r['target']} Ct {r['ct_min']:.1f} — {r['justification']}", unsafe_allow_html=True)
 
 # ================================================================== ⑤ fingerprint radar
-elif page == PAGES[4]:
+elif page == PAGES[5]:
     st.title("Contamination Fingerprint")
     st.caption("Four independent axes, 0 = looks like infection, 1 = looks like contamination. "
                "Trace (late, constant Ct · decontam) · Splash (stronger same-target neighbour or CP · SCRuB) · "
@@ -309,7 +266,7 @@ elif page == PAGES[4]:
                  width="stretch", hide_index=True)
 
 # ================================================================== ⑥ suspects
-elif page == PAGES[5]:
+elif page == PAGES[6]:
     st.title("Suspects")
     st.markdown(f'<div class="headline"><b>Top suspect.</b> {S["headline"]}<br><span class="sim">{S["sensitivity"]}</span></div>', unsafe_allow_html=True)
     st.write("")
@@ -359,7 +316,7 @@ elif page == PAGES[5]:
         st.dataframe(S["strat_pairs"], width="stretch", hide_index=True)
 
 # ================================================================== ⑦ replay
-elif page == PAGES[6]:
+elif page == PAGES[7]:
     st.title("Replay")
     st.markdown(f'<div class="headline">{RP["headline"]}</div>', unsafe_allow_html=True)
     st.caption("Runs replayed in date order using only past data and the verdict-free outcome (detected target with ≤ 1 CSF sign). "
@@ -400,7 +357,7 @@ elif page == PAGES[6]:
         c2.plotly_chart(layout(fig2, 300, yaxis_title="low-support share / lab share", legend=dict(orientation="h", y=1.15)), width="stretch")
 
 # ================================================================== ⑧ evidence map
-elif page == PAGES[7]:
+elif page == PAGES[8]:
     st.title("Evidence map")
     st.caption("Evidence (file · column) → test → verdict. Every conclusion can be traced back to the pieces it rests on.")
     from pyvis.network import Network
@@ -429,7 +386,7 @@ elif page == PAGES[7]:
     st.caption("Hover a test for its justification, a verdict edge for its confidence. Drag to rearrange.")
 
 # ================================================================== ⑨ family cluster
-elif page == PAGES[8]:
+elif page == PAGES[9]:
     from engine.findings import family_clusters, SEQUENCING_PLAN
     st.title("Family cluster")
     clusters = family_clusters(R)
@@ -446,7 +403,7 @@ elif page == PAGES[8]:
     st.markdown("\n".join(f"{i}. {s}" for i, s in enumerate(SEQUENCING_PLAN, 1)))
 
 # ================================================================== ⑩ seal & report
-elif page == PAGES[9]:
+elif page == PAGES[10]:
     st.title("Seal & report")
     sl = R["seal"]
     st.markdown(f"#### Merkle root\n`{sl['merkle_root']}`")
